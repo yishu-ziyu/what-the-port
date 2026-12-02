@@ -102,10 +102,12 @@ actor LocalTokenUsage {
     // MARK: - File discovery and incremental reads
 
     private func refresh(windowStart: Date, windowBucket: Int) {
+        guard !Task.isCancelled else { return }
         let windowStartSeconds = windowStart.timeIntervalSince1970
         var candidates: [(path: String, agent: TokenAgent)] = []
         for root in Self.claudeProjectRoots() {
             for project in Self.listDirectory(root) {
+                guard !Task.isCancelled else { return }
                 let projectPath = root + "/" + project
                 for name in Self.listDirectory(projectPath) where name.hasSuffix(".jsonl") {
                     candidates.append((projectPath + "/" + name, .claude))
@@ -118,6 +120,7 @@ actor LocalTokenUsage {
             for month in Self.listDirectory(yearPath) where Int(month) != nil {
                 let monthPath = yearPath + "/" + month
                 for day in Self.listDirectory(monthPath) where Int(day) != nil {
+                    guard !Task.isCancelled else { return }
                     let dayPath = monthPath + "/" + day
                     for name in Self.listDirectory(dayPath) where name.hasSuffix(".jsonl") {
                         candidates.append((dayPath + "/" + name, .codex))
@@ -128,6 +131,7 @@ actor LocalTokenUsage {
 
         var alive = Set<String>()
         for (path, agent) in candidates {
+            guard !Task.isCancelled else { return }
             var info = stat()
             guard stat(path, &info) == 0, (info.st_mode & S_IFMT) == S_IFREG else { continue }
             let mtime = TimeInterval(info.st_mtimespec.tv_sec) + TimeInterval(info.st_mtimespec.tv_nsec) / 1e9
@@ -154,6 +158,10 @@ actor LocalTokenUsage {
 
             if size > state.offset {
                 readAppended(path: path, state: &state, upTo: size, windowBucket: windowBucket)
+            }
+            if Task.isCancelled {
+                files[path] = state
+                return
             }
             state.size = size
             state.mtime = mtime
@@ -191,7 +199,7 @@ actor LocalTokenUsage {
         var position = state.offset
         var consumed = state.offset
 
-        while position < size {
+        while position < size, !Task.isCancelled {
             let want = Int(min(Int64(Self.chunkSize), size - position))
             let got = chunk.withUnsafeMutableBytes { read(fd, $0.baseAddress, want) }
             guard got > 0 else { break }

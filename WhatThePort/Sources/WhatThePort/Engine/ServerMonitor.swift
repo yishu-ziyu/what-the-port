@@ -16,8 +16,9 @@ final class ServerMonitor: ObservableObject {
     @Published private(set) var systemMemory: SystemMemory?
     /// Whole-Mac CPU, as a share of all cores.
     @Published private(set) var systemCPU: Double?
-    /// Memory by app for everything that isn't a dev server, largest first.
-    @Published private(set) var otherApps: [AppMemory] = []
+    @Published private(set) var appMemory = AppMemorySnapshot()
+    /// Memory groups for the overview bar, largest first.
+    var otherApps: [AppMemory] { appMemory.groups }
     @Published var allowlist: Set<String> = ServerMonitor.defaultAllowlist
     /// Set from outside the popover (e.g. a notification's Details button).
     @Published var pendingRoute: PopoverRoute?
@@ -127,17 +128,18 @@ final class ServerMonitor: ObservableObject {
         isScanning = true
         let config = scanConfig
         let readsApps = showsOtherApps || Date().timeIntervalSince(otherAppsScannedAt) > 30
+        let openApps = readsApps ? OpenApplication.running() : []
         queue.async { [engine, appUsage, cpuSampler] in
             let result = engine.scan(config)
             let system = ProcessInspector.systemMemory()
             let cpu = cpuSampler.sample()
-            let apps = readsApps ? appUsage.scan(excluding: Set(result.flatMap { $0.processStarts.keys })) : nil
+            let apps = readsApps ? appUsage.scan(excluding: Set(result.flatMap { $0.processStarts.keys }), openApps: openApps) : nil
             Task { @MainActor in
                 self.servers = result
                 self.systemMemory = system
                 if let cpu { self.systemCPU = cpu }
                 if let apps {
-                    self.otherApps = apps
+                    self.appMemory = apps
                     self.otherAppsScannedAt = Date()
                 }
                 self.hasScanned = true
@@ -159,7 +161,8 @@ final class ServerMonitor: ObservableObject {
         systemMemory = ProcessInspector.systemMemory()
         if let cpu = queue.sync(execute: { cpuSampler.sample() }) { systemCPU = cpu }
         let excluded = Set(servers.flatMap { $0.processStarts.keys })
-        otherApps = queue.sync { appUsage.scan(excluding: excluded) }
+        let openApps = OpenApplication.running()
+        appMemory = queue.sync { appUsage.scan(excluding: excluded, openApps: openApps) }
         hasScanned = true
     }
 

@@ -65,7 +65,7 @@ const FACTS = [
   { name: 'Shortcut', detail: '⌥⌘P', mono: true },
   { name: 'Screenshot', detail: '⌘X (opt-in; replaces Cut)', mono: true },
   { name: 'Live captions', detail: 'Compact captions · Solid or transparent · Local ASR or Step Plan' },
-  { name: 'AI usage', detail: 'Local edition · Nine provider entries · Actual quota periods · Estimates labeled · Demo data on this site' },
+  { name: 'AI usage', detail: 'Optional in the local edition · Enable in Settings → General · Nine providers · Demo data on this site' },
 ]
 
 export function SectionCopy({ index, stars }: { index: number; stars: number | null }) {

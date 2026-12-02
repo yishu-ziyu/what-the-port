@@ -23,7 +23,6 @@ struct WhatThePortApp: App {
     init() {
         FontLoader.registerBundledFonts()
         Preferences.register()
-        try? AIUsageConfiguration.prepare()
         // Initialize AppKit for snapshot mode without overriding its appearance.
         _ = NSApplication.shared
         let monitor = ServerMonitor()
@@ -32,10 +31,12 @@ struct WhatThePortApp: App {
         _monitor = StateObject(wrappedValue: monitor)
         if let index = CommandLine.arguments.firstIndex(of: "--snapshot-ai-providers"),
            let directory = CommandLine.arguments.dropFirst(index + 1).first {
+            try? AIUsageConfiguration.prepare()
             SnapshotRenderer.runAIProviders(directory: directory)
         }
         if let index = CommandLine.arguments.firstIndex(of: "--snapshot-ai-usage"),
            let directory = CommandLine.arguments.dropFirst(index + 1).first {
+            try? AIUsageConfiguration.prepare()
             SnapshotRenderer.runAIUsage(directory: directory)
         }
         if let index = CommandLine.arguments.firstIndex(of: "--snapshot-onboarding") {

@@ -76,7 +76,9 @@ final class TokenUsageModel: ObservableObject {
     @Published private(set) var summary: TokenUsageSummary?
 
     func load() async {
+        guard !Task.isCancelled else { return }
         let result = await LocalTokenUsage.shared.summary()
+        guard !Task.isCancelled else { return }
         summary = result.week.values.reduce(0, +) > 0 ? result : nil
     }
 }

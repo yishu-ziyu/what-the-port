@@ -20,6 +20,7 @@ struct AntigravityUsageReader: DirectUsageReader {
             if let extensionPort = server.extensionPort, !ports.contains(extensionPort) { ports.append(extensionPort) }
             for port in ports {
                 for scheme in ["https", "http"] {
+                    try Task.checkCancellation()
                     do {
                         let body = try await Self.post(scheme: scheme, port: port, csrf: server.csrf)
                         return try Self.reading(from: body)

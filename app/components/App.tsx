@@ -24,7 +24,7 @@ import {
 // A working copy of the WhatThePort popover. Scrolling picks the view for each
 // section; clicking around works like the real app until the next section.
 
-type View = { name: 'list' } | { name: 'detail'; port: string } | { name: 'cleanUp' } | { name: 'usage' }
+type View = { name: 'list' } | { name: 'detail'; port: string } | { name: 'cleanUp' } | { name: 'usage' } | { name: 'settings' }
 
 const SECTION_VIEWS: View[] = [
   { name: 'list' },
@@ -46,6 +46,7 @@ export function useDemo(section: number) {
   const [view, setView] = useState<View>(SECTION_VIEWS[section])
   const [direction, setDirection] = useState(1)
   const [open, setOpen] = useState(opensPopover(section))
+  const [aiUsageEnabled, setAIUsageEnabled] = useState(false)
   const [selected, setSelected] = useState(() => suggested(SERVERS.map((s) => s.port)))
   const previous = useRef(section)
 
@@ -101,6 +102,8 @@ export function useDemo(section: number) {
     direction,
     open,
     setOpen,
+    aiUsageEnabled,
+    setAIUsageEnabled,
     selected,
     toggleSelected,
     go,
@@ -138,27 +141,54 @@ export function AppPopover({ demo }: { demo: Demo }) {
   const key =
     view.name === 'detail'
       ? `detail-${view.port}`
-      : demo.running.length
-        ? view.name === 'cleanUp'
-          ? 'list'
-          : view.name
-        : 'empty'
+      : view.name === 'settings' || view.name === 'usage'
+        ? view.name
+        : demo.running.length
+          ? view.name === 'cleanUp'
+            ? 'list'
+            : view.name
+          : 'empty'
 
   let content: ReactNode
   if (view.name === 'usage') content = <AIUsageDemo />
+  else if (view.name === 'settings') content = <DemoSettings demo={demo} />
   else if (view.name === 'detail') content = <DetailView demo={demo} server={SERVERS.find((s) => s.port === view.port)!} />
   else content = <ListView demo={demo} />
 
   return (
     <Frame viewKey={key}>
       <div key={key} className={styles.view} style={{ ['--dir' as string]: direction }}>
-        <div className={styles.usageTabs} role="tablist" aria-label="Page">
-          <button role="tab" aria-selected={view.name !== 'usage'} onClick={() => demo.go({ name: 'list' }, -1)}>Servers</button>
-          <button role="tab" aria-selected={view.name === 'usage'} onClick={() => demo.go({ name: 'usage' }, 1)}>AI usage</button>
-        </div>
+        {demo.aiUsageEnabled && view.name !== 'settings' && (
+          <div className={styles.usageTabs} role="tablist" aria-label="Page">
+            <button role="tab" aria-selected={view.name !== 'usage'} onClick={() => demo.go({ name: 'list' }, -1)}>Servers</button>
+            <button role="tab" aria-selected={view.name === 'usage'} onClick={() => demo.go({ name: 'usage' }, 1)}>AI usage</button>
+          </div>
+        )}
         {content}
       </div>
     </Frame>
+  )
+}
+
+function DemoSettings({ demo }: { demo: Demo }) {
+  return (
+    <div className={styles.popSection}>
+      <Header title="General" onBack={() => demo.go({ name: 'list' }, -1)} />
+      <div className={styles.usageSetting}>
+        <div>
+          <strong>Show AI usage</strong>
+          <div className={styles.usageSettingCaption}>Opening the AI usage tab starts token tracking and quota checks.</div>
+        </div>
+        <button
+          type="button"
+          role="switch"
+          aria-label="Show AI usage"
+          aria-checked={demo.aiUsageEnabled}
+          className={styles.usageSwitch}
+          onClick={() => demo.setAIUsageEnabled(!demo.aiUsageEnabled)}
+        />
+      </div>
+    </div>
   )
 }
 
@@ -472,17 +502,19 @@ function ListView({ demo }: { demo: Demo }) {
             <span className={styles.popTitle}>Clean up</span>
             {cleanUpCount > 0 && <span className={styles.chipCount}>{cleanUpCount}</span>}
           </button>
-          <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden>
-            <path
-              d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
-              fill="none"
-              stroke="rgb(235 235 245 / 70%)"
-              strokeWidth="1.9"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <circle cx="12" cy="12" r="3" fill="none" stroke="rgb(235 235 245 / 70%)" strokeWidth="1.9" />
-          </svg>
+          <button type="button" aria-label="Settings" className={styles.control} onClick={() => demo.go({ name: 'settings' }, 1)}>
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden>
+              <path
+                d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
+                fill="none"
+                stroke="rgb(235 235 245 / 70%)"
+                strokeWidth="1.9"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <circle cx="12" cy="12" r="3" fill="none" stroke="rgb(235 235 245 / 70%)" strokeWidth="1.9" />
+            </svg>
+          </button>
         </div>
       )}
     </>

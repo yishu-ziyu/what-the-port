@@ -13,19 +13,72 @@ struct AppMemory: Identifiable, Equatable {
     let processCount: Int
 }
 
+struct MemoryProcess: Identifiable {
+    let pid: pid_t
+    let name: String
+    let memory: UInt64
+
+    var id: pid_t { pid }
+}
+
+struct ProcessMemory {
+    private(set) var processes: [MemoryProcess] = []
+    private(set) var memory: UInt64 = 0
+    var processCount: Int { processes.count }
+
+    mutating func add(_ process: MemoryProcess) {
+        processes.append(process)
+        memory += process.memory
+    }
+
+    mutating func sortByMemory() {
+        processes.sort { lhs, rhs in
+            if lhs.memory != rhs.memory { return lhs.memory > rhs.memory }
+            return lhs.pid < rhs.pid
+        }
+    }
+}
+
+struct AppMemorySnapshot {
+    var groups: [AppMemory] = []
+    var openApps: [AppMemory] = []
+    var system = ProcessMemory()
+    var background = ProcessMemory()
+}
+
+struct OpenApplication {
+    let pid: pid_t
+    let name: String
+    let bundlePath: String?
+
+    var id: String { bundlePath ?? "open-app:\(pid)" }
+
+    @MainActor
+    static func running() -> [Self] {
+        NSWorkspace.shared.runningApplications.compactMap { app in
+            guard !app.isTerminated, app.activationPolicy == .regular else { return nil }
+            let bundlePath = app.bundleURL?.standardizedFileURL.resolvingSymlinksInPath().path
+            let name = app.localizedName ?? app.executableURL?.lastPathComponent ?? String(app.processIdentifier)
+            return Self(pid: app.processIdentifier, name: name, bundlePath: bundlePath)
+        }
+    }
+}
+
 /// Adds up memory by app for everything that isn't a dev server. Only the
-/// current user's processes are readable, so system daemons end up in the
-/// "everything else" remainder. Use from one serial queue.
+/// visible processes with a readable footprint contribute memory. Use from
+/// one serial queue.
 final class AppUsageScanner: @unchecked Sendable {
     private typealias Owner = (key: String, name: String, bundle: String?, agent: AgentKind?)
 
     private var bundleNames: [String: String] = [:]
     /// A process keeps its owner for life, so only its memory is read on later
     /// scans; working out owners reads paths and bundles from disk.
-    private var owners: [pid_t: (start: Date, owner: Owner)] = [:]
+    private var owners: [pid_t: (start: Date, command: String, owner: Owner, isSystem: Bool, name: String)] = [:]
 
-    func scan(excluding excluded: Set<pid_t>) -> [AppMemory] {
+    func scan(excluding excluded: Set<pid_t>, openApps: [OpenApplication]) -> AppMemorySnapshot {
         let processes = ProcessInspector.allProcesses()
+        let openByPid = Dictionary(openApps.map { ($0.pid, $0) }, uniquingKeysWith: { first, _ in first })
+        let openByID = Dictionary(openApps.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var paths: [pid_t: String?] = [:]
         func path(_ pid: pid_t) -> String? {
             if let cached = paths[pid] { return cached }
@@ -35,23 +88,62 @@ final class AppUsageScanner: @unchecked Sendable {
         }
 
         var totals: [String: (name: String, bundle: String?, agent: AgentKind?, memory: UInt64, processes: Int)] = [:]
+        var snapshot = AppMemorySnapshot()
         for process in processes.values where !excluded.contains(process.pid) {
             guard let usage = ProcessInspector.usage(process.pid), usage.footprint > 0 else { continue }
             let owner: Owner
-            if let cached = owners[process.pid], cached.start == process.startTime {
+            let isSystem: Bool
+            let processName: String
+            if let app = openByPid[process.pid] {
+                owner = (app.id, app.name, app.bundlePath, nil)
+                isSystem = false
+                processName = app.name
+            } else if let cached = owners[process.pid], cached.start == process.startTime, cached.command == process.comm {
                 owner = cached.owner
+                isSystem = cached.isSystem
+                processName = cached.name
             } else {
                 owner = self.owner(of: process, processes: processes, path: path)
-                owners[process.pid] = (process.startTime, owner)
+                let executable = path(process.pid)
+                isSystem = Self.isSystem(owner: owner, executable: executable)
+                processName = executable?.split(separator: "/").last.map(String.init) ?? process.comm
+                owners[process.pid] = (process.startTime, process.comm, owner, isSystem, processName)
             }
             totals[owner.key, default: (owner.name, owner.bundle, owner.agent, 0, 0)].memory += usage.footprint
             totals[owner.key]?.processes += 1
+            if openByID[owner.key] == nil {
+                let member = MemoryProcess(pid: process.pid, name: processName, memory: usage.footprint)
+                if isSystem {
+                    snapshot.system.add(member)
+                } else {
+                    snapshot.background.add(member)
+                }
+            }
         }
         owners = owners.filter { processes[$0.key] != nil }
-        return totals
+        snapshot.system.sortByMemory()
+        snapshot.background.sortByMemory()
+        snapshot.groups = totals
             .map { AppMemory(id: $0.key, name: $0.value.name, bundlePath: $0.value.bundle, agent: $0.value.agent,
                              memory: $0.value.memory, processCount: $0.value.processes) }
             .sorted { $0.memory > $1.memory }
+        snapshot.openApps = openByID.values.map { app in
+            let measured = totals[app.id]
+            return AppMemory(id: app.id, name: app.name, bundlePath: app.bundlePath, agent: nil,
+                             memory: measured?.memory ?? 0, processCount: measured?.processes ?? 0)
+        }.sorted {
+            if $0.memory != $1.memory { return $0.memory > $1.memory }
+            return $0.name.localizedStandardCompare($1.name) == .orderedAscending
+        }
+        return snapshot
+    }
+
+    private static let systemDirectories = ["/System/", "/usr/libexec/", "/usr/lib/", "/usr/bin/", "/usr/sbin/", "/bin/", "/sbin/"]
+
+    private static func isSystem(owner: Owner, executable: String?) -> Bool {
+        if let bundle = owner.bundle { return bundle.hasPrefix("/System/") }
+        guard owner.agent == nil, let path = executable else { return false }
+        return systemDirectories.contains { path.hasPrefix($0) }
     }
 
     /// Who a process's memory belongs to: its own app bundle, a coding agent,

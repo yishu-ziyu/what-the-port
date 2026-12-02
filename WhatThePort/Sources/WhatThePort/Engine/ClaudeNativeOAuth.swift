@@ -9,6 +9,7 @@ struct ClaudeNativeOAuth {
     var subscriptionType: String? = nil
 
     static func read(using executable: URL = URL(fileURLWithPath: "/usr/bin/security"), timeout: TimeInterval = 25) throws -> Self {
+        try Task.checkCancellation()
         let process = Process()
         let output = Pipe()
         defer { try? output.fileHandleForReading.close(); try? output.fileHandleForWriting.close() }
@@ -24,6 +25,7 @@ struct ClaudeNativeOAuth {
         var data = Data()
         var bytes = [UInt8](repeating: 0, count: 4096)
         while true {
+            if Task.isCancelled { stop(process); throw CancellationError() }
             let count = bytes.withUnsafeMutableBytes { Darwin.read(descriptor, $0.baseAddress, $0.count) }
             if count > 0 {
                 data.append(contentsOf: bytes.prefix(count))

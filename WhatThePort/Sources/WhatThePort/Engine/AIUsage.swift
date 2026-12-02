@@ -133,9 +133,15 @@ struct ProviderUsageClient: Sendable {
 
     /// Direct reader first. Providers without one use the helper; the snapshot's source says which.
     func read() async throws -> AIUsageSnapshot {
+        try Task.checkCancellation()
         guard usesDirectReader, let reader = DirectReaders.reader(for: provider) else {
             let client = self
-            return try await Task.detached(priority: .utility) { try client.fetch() }.value
+            let query = Task.detached(priority: .utility) { try client.fetch() }
+            return try await withTaskCancellationHandler {
+                try await query.value
+            } onCancel: {
+                query.cancel()
+            }
         }
         if checkSystemOwner {
             guard let current = currentOwner() else { throw provider == .codex ? AIUsageError.loginRequired : AIUsageError.configurationMissing }
@@ -147,6 +153,7 @@ struct ProviderUsageClient: Sendable {
             return (object["providers"] as? [[String: Any]])?.first { $0["id"] as? String == provider.rawValue }
         }
         let reading = try await reader.read(record: record)
+        try Task.checkCancellation()
         if checkSystemOwner, currentOwner() != owner { throw AIUsageError.ownerChanged }
         return AIUsageSnapshot(owner: owner, source: reading.source, updatedAt: Date(),
                                primary: reading.primary, secondary: reading.secondary, tertiary: reading.tertiary,
@@ -170,6 +177,7 @@ struct ProviderUsageClient: Sendable {
     }
 
     func fetch() throws -> AIUsageSnapshot {
+        try Task.checkCancellation()
         if checkSystemOwner {
             guard let current = currentOwner() else { throw provider == .codex ? AIUsageError.loginRequired : AIUsageError.configurationMissing }
             guard current == owner else { throw AIUsageError.ownerChanged }
@@ -199,21 +207,24 @@ struct ProviderUsageClient: Sendable {
         process.standardError = stderr
         process.standardInput = FileHandle.nullDevice
         process.currentDirectoryURL = FileManager.default.homeDirectoryForCurrentUser
+        try Task.checkCancellation()
         try process.run()
         let deadline = Date().addingTimeInterval(timeout)
         while process.isRunning {
             let size = [output, errors].reduce(0) { $0 + ((try? $1.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) }
-            if Date() >= deadline || size > 1_048_576 {
+            if Task.isCancelled || Date() >= deadline || size > 1_048_576 {
                 process.terminate()
                 let grace = Date().addingTimeInterval(1)
                 while process.isRunning && Date() < grace { usleep(20_000) }
                 if process.isRunning { kill(process.processIdentifier, SIGKILL) }
                 process.waitUntilExit()
+                try Task.checkCancellation()
                 throw AIUsageError.timedOut
             }
             usleep(20_000)
         }
         process.waitUntilExit()
+        try Task.checkCancellation()
         if checkSystemOwner, currentOwner() != owner { throw AIUsageError.ownerChanged }
         let data = try Data(contentsOf: output)
         guard let rows = try? JSONSerialization.jsonObject(with: data) as? [[String: Any]],
@@ -285,6 +296,8 @@ final class AIUsageStore: ObservableObject {
     private var client: ProviderUsageClient
     var provider: AIUsageProvider { client.provider }
     private let cacheURL: URL
+    private var activeRead: Task<AIUsageSnapshot, Error>?
+    private var stopped = false
 
     init(client: ProviderUsageClient = .system(), cacheURL: URL? = nil) {
         self.client = client
@@ -309,8 +322,13 @@ final class AIUsageStore: ObservableObject {
         set { UserDefaults.standard.set(newValue, forKey: retryKey) }
     }
 
+    func stop() {
+        stopped = true
+        activeRead?.cancel()
+    }
+
     func refresh() async {
-        guard state != .refreshing else { return }
+        guard !stopped, !Task.isCancelled, activeRead == nil else { return }
         if client.checkSystemOwner {
             let current = ProviderUsageClient.system(provider: client.provider)
             if current.owner != client.owner { snapshot = nil; client = current }
@@ -321,13 +339,25 @@ final class AIUsageStore: ObservableObject {
             state = snapshot == nil ? .unavailable : .stale
             return
         }
+        let previousState = state
         state = .refreshing
         lastAttempt = Date()
         issue = nil
         issueDetail = nil
         let client = client
+        let read = Task { try await client.read() }
+        activeRead = read
+        defer {
+            activeRead = nil
+            if state == .refreshing { state = snapshot == nil ? .unavailable : previousState }
+        }
         do {
-            let raw = try await client.read()
+            let raw = try await withTaskCancellationHandler {
+                try await read.value
+            } onCancel: {
+                read.cancel()
+            }
+            guard !stopped, !Task.isCancelled else { return }
             if client.checkSystemOwner, ProviderUsageClient.system(provider: client.provider).owner != client.owner {
                 throw AIUsageError.ownerChanged
             }
@@ -342,6 +372,7 @@ final class AIUsageStore: ObservableObject {
                 try? FileManager.default.setAttributes([.posixPermissions: 0o600], ofItemAtPath: cacheURL.path)
             }
         } catch {
+            guard !stopped, !Task.isCancelled else { return }
             let failure: AIUsageError
             switch error {
             case let direct as DirectFailure:

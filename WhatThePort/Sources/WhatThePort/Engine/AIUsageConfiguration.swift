@@ -95,6 +95,32 @@ enum AIUsageConfiguration {
     }
 }
 
+/// Keep the feature off until first use and stop it from Settings even with the popover closed.
+@MainActor
+final class AIUsageFeature: ObservableObject {
+    static let shared = AIUsageFeature()
+
+    @Published var enabled = Preferences.defaults.bool(forKey: Preferences.aiUsageEnabled) {
+        didSet {
+            guard enabled != oldValue else { return }
+            Preferences.defaults.set(enabled, forKey: Preferences.aiUsageEnabled)
+            if !enabled {
+                catalog?.stop()
+                catalog = nil
+            }
+        }
+    }
+    @Published private(set) var catalog: AIUsageCatalog?
+
+    private init() {}
+
+    func open() {
+        guard enabled, catalog == nil else { return }
+        try? AIUsageConfiguration.prepare()
+        catalog = AIUsageCatalog()
+    }
+}
+
 @MainActor
 final class AIUsageCatalog: ObservableObject {
     let stores: [AIUsageStore] = AIUsageProvider.allCases.map { AIUsageStore(client: .system(provider: $0)) }
@@ -109,13 +135,22 @@ final class AIUsageCatalog: ObservableObject {
     /// The usage page sets this while it is on screen; readings refresh faster then.
     var isVisible = false { didSet { if isVisible && !oldValue { Task { await refreshDue() } } } }
     private var schedule: Task<Void, Never>?
+    private var stopped = false
+
+    func stop() {
+        stopped = true
+        schedule?.cancel()
+        schedule = nil
+        stores.forEach { $0.stop() }
+    }
 
     /// Background cadence: every 2 minutes while the page is open, every 15 minutes otherwise,
     /// doubled in Low Power Mode. Only stale readings are queried.
     func startSchedule() {
-        guard schedule == nil else { return }
+        guard !stopped, schedule == nil else { return }
         schedule = Task { [weak self] in
             while !Task.isCancelled {
+                guard self != nil else { return }
                 await self?.refreshDue()
                 try? await Task.sleep(for: .seconds(30))
             }
@@ -128,6 +163,7 @@ final class AIUsageCatalog: ObservableObject {
     }
 
     func refreshDue() async {
+        guard !stopped, !Task.isCancelled else { return }
         let now = Date()
         let due = stores.filter { store in
             guard store.state != .refreshing else { return false }
@@ -141,7 +177,7 @@ final class AIUsageCatalog: ObservableObject {
 
     /// Keep at most three readers active; a slow provider must not hold up the next one.
     func refreshAll() async {
-        guard !refreshingAll else { return }
+        guard !stopped, !Task.isCancelled, !refreshingAll else { return }
         refreshingAll = true
         await refresh(stores)
         refreshingAll = false
@@ -154,6 +190,7 @@ final class AIUsageCatalog: ObservableObject {
                 if let store = iterator.next() { group.addTask { await store.refresh() } }
             }
             while await group.next() != nil {
+                guard !stopped, !Task.isCancelled else { return }
                 if let store = iterator.next() { group.addTask { await store.refresh() } }
             }
         }

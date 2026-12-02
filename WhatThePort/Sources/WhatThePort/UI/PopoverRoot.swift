@@ -4,6 +4,7 @@ enum PopoverRoute: Equatable {
     case servers
     case detail(port: Int)
     case apps
+    case processes(ProcessList)
 }
 
 struct PopoverRoot: View {
@@ -13,17 +14,19 @@ struct PopoverRoot: View {
     var startCleaning = false
     @Environment(\.openWindow) private var openWindow
     @State private var contentHeight: CGFloat = 0
-    @StateObject private var aiUsage = AIUsageCatalog()
+    @ObservedObject private var aiUsage = AIUsageFeature.shared
     @State private var showsAIUsage = false
 
     var body: some View {
         VStack(spacing: 0) {
-            Picker(L10n.text("Page"), selection: $showsAIUsage) {
-                Text(L10n.text("Servers")).tag(false)
-                Text(L10n.text("AI usage")).tag(true)
-            }.pickerStyle(.segmented).labelsHidden().padding(12)
-            if showsAIUsage {
-                AIUsageDashboard(catalog: aiUsage)
+            if aiUsage.enabled {
+                Picker(L10n.text("Page"), selection: usageSelection) {
+                    Text(L10n.text("Servers")).tag(false)
+                    Text(L10n.text("AI usage")).tag(true)
+                }.pickerStyle(.segmented).labelsHidden().padding(12)
+            }
+            if aiUsage.enabled, showsAIUsage, let catalog = aiUsage.catalog {
+                AIUsageDashboard(catalog: catalog)
             } else {
                 Group {
                     switch route {
@@ -43,7 +46,12 @@ struct PopoverRoot: View {
                             Color.clear.frame(height: 1).onAppear { navigate(to: .servers) }
                         }
                     case .apps:
-                        AppsView(monitor: monitor, back: { navigate(to: .servers) })
+                        AppsView(monitor: monitor, back: { navigate(to: .servers) },
+                                 openProcesses: { navigate(to: .processes($0)) })
+                            .transition(.move(edge: .trailing).combined(with: .opacity))
+                    case .processes(let list):
+                        ProcessListView(list: list, summary: list.summary(in: monitor.appMemory),
+                                        back: { navigate(to: .apps) })
                             .transition(.move(edge: .trailing).combined(with: .opacity))
                     }
                 }
@@ -60,6 +68,18 @@ struct PopoverRoot: View {
         }
         .onDisappear { monitor.showsOtherApps = false }
         .onChange(of: monitor.pendingRoute) { _, _ in consumePendingRoute() }
+        .onChange(of: aiUsage.enabled) { _, enabled in
+            if !enabled { showsAIUsage = false }
+        }
+    }
+
+    private var usageSelection: Binding<Bool> {
+        Binding {
+            showsAIUsage && aiUsage.catalog != nil
+        } set: { visible in
+            if visible { aiUsage.open() }
+            showsAIUsage = visible
+        }
     }
 
     private func consumePendingRoute() {

@@ -72,6 +72,7 @@ private struct GeneralPane: View {
     @AppStorage(Preferences.screenshotHotkey) private var screenshotHotkey = false
     @AppStorage(Preferences.scanInterval) private var scanInterval = 2.0
     @AppStorage(Preferences.shareUsage) private var shareUsage = true
+    @ObservedObject private var aiUsage = AIUsageFeature.shared
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var screenshotShortcutError = false
 
@@ -99,6 +100,9 @@ private struct GeneralPane: View {
                     SettingLabel(L10n.text("Menu bar icon"), caption: L10n.text("Unlit dots stay hidden until there's something to show"))
                 }
                 .pickerStyle(.segmented)
+                Toggle(isOn: $aiUsage.enabled) {
+                    SettingLabel(L10n.text("Show AI usage"), caption: L10n.text("Opening the AI usage tab starts token tracking and quota checks."))
+                }
             }
             Section(L10n.text("Opening")) {
                 Picker(L10n.text("Open code in"), selection: $editor) {

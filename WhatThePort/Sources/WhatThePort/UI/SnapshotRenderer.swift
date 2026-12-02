@@ -168,7 +168,9 @@ enum SnapshotRenderer {
                 ServerDetailView(server: server, monitor: monitor, back: {})
             }
         case .apps:
-            AppsView(monitor: monitor, back: {})
+            AppsView(monitor: monitor, back: {}, openProcesses: { _ in })
+        case .processes(let list):
+            ProcessListView(list: list, summary: list.summary(in: monitor.appMemory), back: {})
         }
     }
 
