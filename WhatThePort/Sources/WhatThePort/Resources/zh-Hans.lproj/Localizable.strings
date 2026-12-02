@@ -483,3 +483,20 @@
 "Month" = "每月";
 "Day" = "每日";
 "Video" = "视频";
+
+/* Servers list groups */
+"Hindsight memory database" = "Hindsight 记忆数据库";
+"Hindsight memory service" = "Hindsight 记忆服务";
+"Off: AI forgets project history" = "关了：AI 记不住项目历史";
+"%@ connector" = "%@ 连接器";
+"Off: %@ tools stop working for AI" = "关了：AI 用不了 %@ 工具";
+"Off: its AI tools stop working" = "关了：对应的 AI 工具不可用";
+"Off: apps that use it stop working" = "关了：依赖它的程序会出错";
+"Can clean up · %d" = "可清理 · %d";
+"In use · %d" = "在用 · %d";
+"Background tools · %d" = "后台工具 · %d";
+"No connections. Stopping these won't affect your work." = "没有连接，关掉不影响正在做的事";
+"Started recently or has connections" = "刚启动或有连接";
+"AI memory, connectors and databases. Stopping one turns its feature off." = "AI 记忆、连接器和数据库，关了对应功能会失效";
+"Show less" = "收起";
+"+ %d more · %@" = "＋ 另外 %d 项 · %@";

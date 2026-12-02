@@ -182,6 +182,9 @@ final class ServerMonitor: ObservableObject {
 
     func cleanUpReason(for server: Server) -> CleanUpReason? {
         guard !server.isProtected, cleanUpMode != .off else { return nil }
+        // AI memory and connectors are never suggested, even when idle: you can
+        // still pick them by hand in Clean up.
+        guard KnownServices.match(server) == nil else { return nil }
         if !server.cwdExists {
             return defaults.bool(forKey: Preferences.cleanUpDeletedWorktree) ? .worktreeDeleted : nil
         }
@@ -189,6 +192,14 @@ final class ServerMonitor: ObservableObject {
         if let uptime = server.uptime, uptime >= longRunningThreshold { return .longRunning(uptime) }
         if server.isLeaking() { return .leaking(UInt64(max(server.memoryGrowth, 0))) }
         return nil
+    }
+
+    /// The section a server is listed under. Known background tools are never
+    /// Clean up candidates; leaking servers stay in use, as they usually are.
+    func group(of server: Server) -> ServerGroup {
+        if server.isProtected || KnownServices.match(server) != nil { return .background }
+        if let reason = cleanUpReason(for: server), !reason.isLeak { return .cleanable }
+        return .inUse
     }
 
     /// Servers worth suggesting in Clean up. Leaking ones are listed but not

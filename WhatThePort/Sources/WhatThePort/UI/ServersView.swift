@@ -16,6 +16,9 @@ struct ServersView: View {
     /// turns into Cancel / Stop.
     @State private var isCleaning: Bool
     @State private var selection: Set<Int> = []
+    /// Background tools show their two biggest; the rest fold into one line.
+    @State private var showsAllBackground = false
+    private let collapsedBackgroundRows = 2
 
     init(monitor: ServerMonitor, startCleaning: Bool = false, openServer: @escaping (Server) -> Void,
          openApps: @escaping () -> Void, openSettings: @escaping () -> Void) {
@@ -33,8 +36,8 @@ struct ServersView: View {
             SectionDivider()
             if visibleServers.isEmpty {
                 emptyState
-            } else if visibleServers.count > maxVisibleRows {
-                ScrollView { rows }.frame(height: CGFloat(maxVisibleRows) * 52 + 12)
+            } else if listHeight > maxListHeight {
+                ScrollView { rows }.frame(height: maxListHeight)
             } else {
                 rows
             }
@@ -147,9 +150,71 @@ struct ServersView: View {
         Format.percent(Double(bytes) / Double(max(total, 1)) * 100)
     }
 
-    private var rows: some View {
-        VStack(spacing: 0) {
-            ForEach(visibleServers) { server in
+    private var maxListHeight: CGFloat { CGFloat(maxVisibleRows) * 52 + 12 + 2 * Self.sectionHeaderHeight }
+    private static let sectionHeaderHeight: CGFloat = 44
+
+    /// Estimated list height, to decide when it needs to scroll.
+    private var listHeight: CGFloat {
+        if isCleaning { return CGFloat(visibleServers.count) * 52 + 12 }
+        let sections = groupedServers
+        let rowCount = sections.reduce(0) { $0 + shownServers(in: $1).count }
+        let foldLine = sections.contains { hiddenCount(in: $0) > 0 } ? 28 : 0
+        return CGFloat(rowCount) * 52 + CGFloat(sections.count) * Self.sectionHeaderHeight + CGFloat(foldLine) + 12
+    }
+
+    /// Sections in display order, each sorted by memory, empty ones dropped.
+    private var groupedServers: [(group: ServerGroup, servers: [Server])] {
+        ServerGroup.allCases.compactMap { group in
+            let servers = visibleServers.filter { monitor.group(of: $0) == group }.sorted { $0.memory > $1.memory }
+            return servers.isEmpty ? nil : (group, servers)
+        }
+    }
+
+    private func shownServers(in section: (group: ServerGroup, servers: [Server])) -> [Server] {
+        guard section.group == .background, !showsAllBackground else { return section.servers }
+        return Array(section.servers.prefix(collapsedBackgroundRows))
+    }
+
+    private func hiddenCount(in section: (group: ServerGroup, servers: [Server])) -> Int {
+        section.servers.count - shownServers(in: section).count
+    }
+
+    @ViewBuilder private var rows: some View {
+        if isCleaning {
+            VStack(spacing: 0) { ForEach(visibleServers) { row($0) } }.padding(6)
+        } else {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(groupedServers, id: \.group) { section in
+                    SectionHeader(group: section.group, count: section.servers.count,
+                                  memory: ServerResources(section.servers).memory)
+                    ForEach(shownServers(in: section)) { row($0) }
+                    if section.group == .background, section.servers.count > collapsedBackgroundRows {
+                        foldToggle(section)
+                    }
+                }
+            }
+            .padding(6)
+        }
+    }
+
+    private func foldToggle(_ section: (group: ServerGroup, servers: [Server])) -> some View {
+        let hidden = Array(section.servers.dropFirst(collapsedBackgroundRows))
+        return Button {
+            withAnimation(.snappy(duration: 0.2)) { showsAllBackground.toggle() }
+        } label: {
+            Text(showsAllBackground
+                 ? L10n.text("Show less")
+                 : L10n.format("+ %d more · %@", hidden.count, Format.bytesString(ServerResources(hidden).memory)))
+                .font(Theme.monoCaption)
+                .foregroundStyle(Theme.text2)
+                .padding(.horizontal, 10)
+                .frame(height: 28)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func row(_ server: Server) -> some View {
                 ServerRow(server: server, monitor: monitor,
                           isFocused: focusedPort == server.port,
                           isDimmed: focus != nil && focusedPort != server.port,
@@ -159,9 +224,6 @@ struct ServersView: View {
                               if hovering { hoveredRow = server.port } else if hoveredRow == server.port { hoveredRow = nil }
                           },
                           open: { isCleaning ? toggle(server.port) : openServer(server) })
-            }
-        }
-        .padding(6)
     }
 
     private var emptyState: some View {
@@ -209,9 +271,10 @@ struct ServersView: View {
                         Image(systemName: "paintbrush")
                             .font(.system(size: 11, weight: .medium))
                         Text(L10n.text("Clean up"))
-                        let count = monitor.suggestedCleanUpCount
-                        if count > 0 {
-                            Text(String(count)).font(Theme.monoCaption).foregroundStyle(Theme.text2)
+                        let suggested = monitor.cleanUpCandidates.filter { !$0.reason.isLeak }.map(\.server)
+                        if !suggested.isEmpty {
+                            Text("\(suggested.count) · \(Format.bytesString(ServerResources(suggested).memory))")
+                                .font(Theme.monoCaption).foregroundStyle(Theme.text2)
                         }
                     }
                 }
@@ -388,14 +451,13 @@ struct ServerRow: View {
         } else {
             HStack(spacing: 5) {
                 if let agent = server.agent { AgentGlyph(kind: agent.kind, size: 10) }
-                if server.cwdExists, server.project.branch != nil {
-                    HStack(spacing: 3) {
-                        Text(server.project.name.replacingOccurrences(of: "-", with: " "))
-                            .lineLimit(1).truncationMode(.tail).help(server.project.name)
-                        Text("· " + contextText).fixedSize()
-                    }
+                if server.cwdExists, known == nil, let branch = server.project.branch {
+                    BranchTag(name: branch)
+                }
+                if let consequence = known?.consequence, server.cwdExists {
+                    Text(consequence).lineLimit(1).truncationMode(.tail)
                 } else {
-                    Text(contextText).lineLimit(1)
+                    Text(contextText).lineLimit(1).truncationMode(.tail)
                 }
             }
             .font(Theme.caption)
@@ -403,8 +465,13 @@ struct ServerRow: View {
         }
     }
 
+    private var known: KnownService? { KnownServices.match(server) }
+
+    /// What it is: a recognised service's plain name, else the project. The
+    /// branch moves to the second line.
     private var primaryName: String {
-        server.project.branch ?? server.project.name
+        if let name = known?.name, !name.isEmpty { return name }
+        return server.project.name
     }
 
     /// Uptime or idle time, prefixed with the location when there's no branch.
@@ -420,6 +487,65 @@ struct ServerRow: View {
     private var historySpan: TimeInterval {
         guard let first = server.history.first, let last = server.history.last else { return 0 }
         return last.time.timeIntervalSince(first.time)
+    }
+}
+
+/// A section of the servers list: what the group means, how many, how much.
+struct SectionHeader: View {
+    let group: ServerGroup
+    let count: Int
+    let memory: UInt64
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(title).font(Theme.monoCaption).foregroundStyle(group == .cleanable ? Theme.amber : Theme.text2)
+                Spacer()
+                Text(Format.bytesString(memory)).font(Theme.monoCaption).foregroundStyle(Theme.text3)
+            }
+            Text(note).font(Theme.caption).foregroundStyle(Theme.text3).lineLimit(1)
+        }
+        .padding(.horizontal, 10)
+        .padding(.top, 10)
+        .padding(.bottom, 2)
+    }
+
+    private var title: String {
+        switch group {
+        case .cleanable: return L10n.format("Can clean up · %d", count)
+        case .inUse: return L10n.format("In use · %d", count)
+        case .background: return L10n.format("Background tools · %d", count)
+        }
+    }
+
+    private var note: String {
+        switch group {
+        case .cleanable: return L10n.text("No connections. Stopping these won't affect your work.")
+        case .inUse: return L10n.text("Started recently or has connections")
+        case .background: return L10n.text("AI memory, connectors and databases. Stopping one turns its feature off.")
+        }
+    }
+}
+
+/// The git branch, as a small monospaced tag.
+struct BranchTag: View {
+    let name: String
+
+    var body: some View {
+        Text(short)
+            .font(Theme.monoCaption)
+            .foregroundStyle(Theme.text2)
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, 4)
+            .background(RoundedRectangle(cornerRadius: 3, style: .continuous).fill(Theme.fill))
+            .help(name)
+    }
+
+    /// Long branch names keep their start and end, so the time still fits.
+    private var short: String {
+        guard name.count > 16 else { return name }
+        return String(name.prefix(7)) + "…" + String(name.suffix(7))
     }
 }
 

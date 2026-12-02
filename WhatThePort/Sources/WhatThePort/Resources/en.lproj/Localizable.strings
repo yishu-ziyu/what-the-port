@@ -483,3 +483,20 @@
 "Month" = "Month";
 "Day" = "Day";
 "Video" = "Video";
+
+/* Servers list groups */
+"Hindsight memory database" = "Hindsight memory database";
+"Hindsight memory service" = "Hindsight memory service";
+"Off: AI forgets project history" = "Off: AI forgets project history";
+"%@ connector" = "%@ connector";
+"Off: %@ tools stop working for AI" = "Off: %@ tools stop working for AI";
+"Off: its AI tools stop working" = "Off: its AI tools stop working";
+"Off: apps that use it stop working" = "Off: apps that use it stop working";
+"Can clean up · %d" = "Can clean up · %d";
+"In use · %d" = "In use · %d";
+"Background tools · %d" = "Background tools · %d";
+"No connections. Stopping these won't affect your work." = "No connections. Stopping these won't affect your work.";
+"Started recently or has connections" = "Started recently or has connections";
+"AI memory, connectors and databases. Stopping one turns its feature off." = "AI memory, connectors and databases. Stopping one turns its feature off.";
+"Show less" = "Show less";
+"+ %d more · %@" = "+ %d more · %@";

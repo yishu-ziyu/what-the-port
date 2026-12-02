@@ -1,6 +1,6 @@
 'use client'
 
-import { type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Fragment, type ReactNode, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import styles from './landing.module.css'
 import AIUsageDemo from './AIUsageDemo'
 import { AMBER, BackIcon, Chevron, ClaudeIcon, CodexIcon, Colon, DotGrid, OpenIcon, VercelIcon } from './icons'
@@ -9,6 +9,8 @@ import {
   type Agent,
   type Server,
   SERVERS,
+  GROUPS,
+  serverGroup,
   OTHER_APPS,
   OTHER_MEMORY,
   SYSTEM_MEMORY,
@@ -233,7 +235,16 @@ function ListView({ demo }: { demo: Demo }) {
   const resources = serverResources(demo.running)
   const total = resources.memory
   const cpu = Math.round(resources.cpu / 8)
-  const cleanUpCount = demo.running.filter((s) => s.cleanUp?.suggested).length
+  const suggestedServers = demo.running.filter((s) => s.cleanUp?.suggested && !s.background)
+  const cleanUpCount = suggestedServers.length
+  const cleanUpMemory = serverResources(suggestedServers).memory
+  // Clean up keeps one flat list; the list groups servers like ServersView.swift.
+  const sections = cleaning
+    ? [{ id: 'all', title: '', note: '', servers: demo.running.filter((s) => !s.background) }]
+    : GROUPS.map((g) => ({
+        ...g,
+        servers: demo.running.filter((s) => serverGroup(s) === g.id).sort((a, b) => b.memory - a.memory),
+      })).filter((g) => g.servers.length)
   const chosen = demo.running.filter((s) => demo.selected.includes(s.port))
   const freed = serverResources(chosen).memory
   const focusedServer = demo.running.find((s) => s.port === focus)
@@ -359,7 +370,18 @@ function ListView({ demo }: { demo: Demo }) {
             <span className={`${styles.caption} ${styles.t3}`}>Dev servers on ports 3000–65535 show up here.</span>
           </div>
         )}
-        {demo.running.map((s) => (
+        {sections.map((section) => (
+          <Fragment key={section.id}>
+            {section.title && (
+              <div className={styles.sectionHeader}>
+                <span className={styles.sectionTitle} data-tone={section.id}>
+                  {section.title} · {section.servers.length}
+                </span>
+                <span className={styles.sectionTotal}>{formatMemory(serverResources(section.servers).memory)}</span>
+                <span className={styles.sectionNote}>{section.note}</span>
+              </div>
+            )}
+        {section.servers.map((s) => (
           <div
             key={s.port}
             role="button"
@@ -370,7 +392,7 @@ function ListView({ demo }: { demo: Demo }) {
             data-focused={focus === s.port}
             data-cleaning={cleaning}
             aria-pressed={cleaning ? demo.selected.includes(s.port) : undefined}
-            aria-label={`${cleaning ? 'Select' : 'View'} ${s.branch} on port ${s.port}`}
+            aria-label={`${cleaning ? 'Select' : 'View'} ${s.background?.name ?? s.name} on port ${s.port}`}
             onMouseEnter={() => setHoveredRow(s.port)}
             onMouseLeave={() => setHoveredRow(null)}
             onClick={() => activate(s.port)}
@@ -400,17 +422,22 @@ function ListView({ demo }: { demo: Demo }) {
               {s.port}
             </span>
             <span className={styles.rowMain}>
-              <span className={styles.rowName} title={s.branch}>
-                {s.branch.replaceAll('-', ' ')}
+              <span className={styles.rowName} title={s.background?.name ?? s.name}>
+                {(s.background?.name ?? s.name).replaceAll('-', ' ')}
               </span>
               <span className={styles.rowSub} style={{ color: s.context.tone === 'amber' ? AMBER : '#EBEBF599' }}>
                 {cleaning && s.cleanUp ? REASON_ICONS[s.cleanUp.reason] : <AgentIcon agent={s.context.agent} />}
+                {!cleaning && !s.background && s.status !== 'idle' && s.context.tone !== 'amber' && (
+                  <span className={styles.branchTag} title={s.branch}>
+                    {s.branch.length > 16 ? `${s.branch.slice(0, 7)}…${s.branch.slice(-7)}` : s.branch}
+                  </span>
+                )}
                 <span className={styles.ellipsis}>
                   {flash === s.port
                     ? `Opened localhost:${s.port}`
                     : cleaning && s.cleanUp
                       ? s.cleanUp.note
-                      : s.context.text}
+                      : (s.background?.note ?? (s.context.tone === 'amber' || s.status === 'idle' ? s.context.text : s.uptime))}
                 </span>
               </span>
             </span>
@@ -458,6 +485,8 @@ function ListView({ demo }: { demo: Demo }) {
             </span>
           </div>
         ))}
+          </Fragment>
+        ))}
       </div>
 
       {!demo.running.length ? (
@@ -500,7 +529,11 @@ function ListView({ demo }: { demo: Demo }) {
               <path d="M5 10.5v2M7.5 10.5v2" fill="none" stroke="#F5F5F7" strokeWidth="1.1" strokeLinecap="round" />
             </svg>
             <span className={styles.popTitle}>Clean up</span>
-            {cleanUpCount > 0 && <span className={styles.chipCount}>{cleanUpCount}</span>}
+            {cleanUpCount > 0 && (
+              <span className={styles.chipCount}>
+                {cleanUpCount} · {formatMemory(cleanUpMemory)}
+              </span>
+            )}
           </button>
           <button type="button" aria-label="Settings" className={styles.control} onClick={() => demo.go({ name: 'settings' }, 1)}>
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden>

@@ -22,7 +22,21 @@ export type Server = {
   processes: { pid: number; command: string; memory: number; cpu: number }[]
   info: [label: string, value: string][]
   cleanUp?: { reason: CleanUpReason; note: string; suggested: boolean }
+  // Recognised background tool (KnownServices.swift): listed under Background tools, never suggested for Clean up.
+  background?: { name: string; note: string }
 }
+
+export type ServerGroup = 'cleanable' | 'inUse' | 'background'
+
+// Match ServerMonitor.group(of:): background tools first, then Clean up suggestions; leaking servers stay in use.
+export const serverGroup = (s: Server): ServerGroup =>
+  s.background ? 'background' : s.cleanUp?.suggested ? 'cleanable' : 'inUse'
+
+export const GROUPS: { id: ServerGroup; title: string; note: string }[] = [
+  { id: 'cleanable', title: 'Can clean up', note: "No connections. Stopping these won't affect your work." },
+  { id: 'inUse', title: 'In use', note: 'Started recently or has connections' },
+  { id: 'background', title: 'Background tools', note: 'AI memory, connectors and databases. Stopping one turns its feature off.' },
+]
 
 export const SERVERS: Server[] = [
   {
@@ -154,6 +168,28 @@ export const SERVERS: Server[] = [
       ['Worktree', 'deleted'],
     ],
     cleanUp: { reason: 'deleted', note: 'Worktree deleted', suggested: true },
+  },
+  {
+    port: '5432',
+    name: 'postgres',
+    branch: 'main',
+    status: 'on',
+    memory: 148,
+    cpu: 0,
+    cpuNote: 'quiet',
+    uptime: 'up 6d',
+    context: { text: 'Homebrew · up 6d' },
+    chart: 'flat',
+    spark: 'M0 11 L8 11 L16 10.5 L24 11 L32 11 L40 10.5 L44 11',
+    processes: [{ pid: 812, command: 'postgres -D /opt/homebrew/var/postgresql@16', memory: 148, cpu: 0 }],
+    info: [
+      ['Folder', '/opt/homebrew/var/postgresql@16'],
+      ['Service', 'postgresql@16 (Homebrew)'],
+      ['Command', 'brew services start postgresql@16'],
+      ['PID', '812'],
+      ['Started', 'Wed 9:15 AM'],
+    ],
+    background: { name: 'postgresql@16', note: 'Off: apps that use it stop working' },
   },
 ]
 

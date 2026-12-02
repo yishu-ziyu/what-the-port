@@ -1124,6 +1124,53 @@
   padding: 6px;
 }
 
+/* Section headers in the servers list (ServersView.swift SectionHeader). */
+.sectionHeader {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  row-gap: 2px;
+  padding: 10px 10px 2px;
+}
+
+.sectionTitle {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 14px;
+  color: #ebebf599;
+}
+
+.sectionTitle[data-tone='cleanable'] {
+  color: #ffb224;
+}
+
+.sectionTotal {
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 14px;
+  color: #ebebf566;
+}
+
+.sectionNote {
+  grid-column: 1 / -1;
+  font-size: 11px;
+  line-height: 14px;
+  color: #ebebf566;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Git branch as a small monospaced tag (ServersView.swift BranchTag). */
+.branchTag {
+  flex-shrink: 0;
+  font-family: 'Geist Mono', ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 14px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: #ffffff14;
+}
+
 .serverRow {
   width: 100%;
   display: flex;
