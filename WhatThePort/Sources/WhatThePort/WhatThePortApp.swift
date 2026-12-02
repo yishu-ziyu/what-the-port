@@ -72,7 +72,7 @@ struct WhatThePortApp: App {
         }
         .windowResizability(.contentSize)
 
-        Window(L10n.text("Welcome to WhatThePort"), id: "onboarding") {
+        Window(L10n.text("Welcome to Portly"), id: "onboarding") {
             OnboardingContainer(monitor: monitor)
         }
         .windowResizability(.contentSize)
@@ -135,7 +135,7 @@ struct MenuBarLabel: View {
             }
         }()
         Image(nsImage: MenuBarIcon.image(glyph: glyph, count: label))
-            .accessibilityLabel(count == 0 ? L10n.text("WhatThePort, no servers") : L10n.format("WhatThePort, %d servers", count))
+            .accessibilityLabel(count == 0 ? L10n.text("Portly, no servers") : L10n.format("Portly, %d servers", count))
             .task {
                 let openSettings = {
                     NSApp.activate(ignoringOtherApps: true)

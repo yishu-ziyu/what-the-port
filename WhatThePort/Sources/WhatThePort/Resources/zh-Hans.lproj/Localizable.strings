@@ -102,7 +102,6 @@
 "Done" = "完成";
 "Download and install updates automatically" = "自动下载并安装更新";
 "English" = "English";
-"Enjoying WTP?" = "觉得 WTP 好用？";
 "Every dev server on your Mac, in the menu bar." = "在菜单栏查看 Mac 上的所有开发服务器。";
 "Every dev server on your Mac, in the menu bar. What it is, what branch it’s on, and what it’s costing you." = "在菜单栏查看 Mac 上的开发服务器：所属项目、所在分支和资源占用。";
 "Everything else" = "其他占用";
@@ -123,7 +122,7 @@
 "Grows more than 500 MB in 10 minutes" = "10 分钟内增长超过 500 MB";
 "Have been idle for" = "空闲时间达到";
 "Have been running for" = "运行时间达到";
-"Help shape WhatThePort" = "帮助改进 WhatThePort";
+"Help shape Portly" = "帮助改进清快";
 "Idle %@ · no connections" = "空闲 %@ · 无连接";
 "Installed" = "已安装";
 "Installs when you quit. Some updates may ask to restart the app." = "退出时安装。部分更新可能要求重启应用。";
@@ -138,13 +137,12 @@
 "Link servers to Codex threads" = "关联服务器与 Codex 会话";
 "Link servers to the session that started them" = "关联启动服务器的会话";
 "MERGED" = "已合并";
-"Made by Tomjohn" = "作者 Tomjohn";
 "Memory" = "内存";
 "Memory and leak alerts" = "内存及泄漏提醒";
 "Menu bar icon" = "菜单栏图标";
-"Move WhatThePort to Applications first" = "请先将 WhatThePort 移到“应用程序”";
-"Move WhatThePort to Applications first." = "请先将 WhatThePort 移到“应用程序”。";
-"Move WhatThePort to Applications to add the wtp command" = "先将 WhatThePort 移到“应用程序”，再添加 wtp 命令";
+"Move Portly to Applications first" = "请先将清快移到“应用程序”";
+"Move Portly to Applications first." = "请先将清快移到“应用程序”。";
+"Move Portly to Applications to add the wtp command" = "先将清快移到“应用程序”，再添加 wtp 命令";
 "Needs approval" = "需要批准";
 "Needs the GitHub CLI (gh)" = "需要 GitHub CLI（gh）";
 "Needs the GitHub CLI (gh), which wasn't found." = "需要 GitHub CLI（gh），当前未找到。";
@@ -165,7 +163,7 @@
 "Once a day: that the app ran and which features you used" = "每天一次：应用运行情况及使用过的功能";
 "Only servers run by these processes show up." = "只显示由这些进程运行的服务器。";
 "Open Notification Settings…" = "打开通知设置…";
-"Open WhatThePort" = "打开 WhatThePort";
+"Open Portly" = "打开清快";
 "Open code in" = "代码编辑器";
 "Open app memory includes helper processes and compressed memory." = "已打开应用的内存包含辅助进程和压缩内存。";
 "Open in Browser" = "在浏览器中打开";
@@ -191,14 +189,14 @@
 "Protected processes" = "受保护的进程";
 "Pull request" = "拉取请求";
 "Pull requests" = "拉取请求";
-"Quit WhatThePort" = "退出 WhatThePort";
+"Quit Portly" = "退出清快";
 "Ready in new terminal windows" = "在新的终端窗口中即可使用";
 "Remove" = "移除";
 "Replace…" = "替换…";
 "Report a Bug…" = "报告问题…";
 "Report a bug" = "报告问题";
 "Reset to defaults" = "恢复默认设置";
-"Restart WhatThePort to apply the language change." = "重启 WhatThePort 后生效。";
+"Restart Portly to apply the language change." = "重启清快后生效。";
 "Restart with brew services restart %@" = "通过 brew services restart %@ 重启";
 "Restart with the same command" = "使用原命令重启";
 "Restart. It will run outside the %@ session." = "重启后将在 %@ 会话之外运行。";
@@ -266,7 +264,6 @@
 "The dots settle into the colon in your menu bar. Press ⌥⌘P any time to open it." = "圆点会变为菜单栏中的冒号，随时按 ⌥⌘P 即可打开。";
 "The updater couldn’t start: %@" = "无法启动更新器：%@";
 "Time" = "时间";
-"Tip jar" = "打赏";
 "Type wtp in any terminal to browse, open and stop your servers, with the same details and Clean up. Optional." = "在任意终端输入 wtp，即可浏览、打开和停止服务器，也能查看详情和清理。此功能可选。";
 "Type wtp in any terminal to see and stop your servers" = "在任意终端输入 wtp，查看和停止服务器";
 "Type wtp in any terminal to see and stop your servers." = "在任意终端输入 wtp，即可查看和停止服务器。";
@@ -287,12 +284,11 @@
 "Watch ports" = "监测端口范围";
 "Watch processes" = "监测进程";
 "Website" = "网站";
-"Welcome to WhatThePort" = "欢迎使用 WhatThePort";
-"WhatThePort is free and open source. If it saves you time, you can leave a tip of any amount through Stripe." = "WhatThePort 免费开源。如果它帮你节省了时间，可以通过 Stripe 自选金额打赏。";
-"WhatThePort reads local session files and process info to put your servers in context." = "WhatThePort 读取本地会话文件和进程信息，帮助你了解服务器来源。";
-"WhatThePort warns you when a server starts eating memory. Nothing about your servers leaves your Mac." = "服务器内存占用异常时，WhatThePort 会提醒你。服务器信息不会离开你的 Mac。";
-"WhatThePort, %d servers" = "WhatThePort，%d 个服务器";
-"WhatThePort, no servers" = "WhatThePort，没有服务器";
+"Welcome to Portly" = "欢迎使用清快";
+"Portly reads local session files and process info to put your servers in context." = "清快读取本地会话文件和进程信息，帮助你了解服务器来源。";
+"Portly warns you when a server starts eating memory. Nothing about your servers leaves your Mac." = "服务器内存占用异常时，清快会提醒你。服务器信息不会离开你的 Mac。";
+"Portly, %d servers" = "清快，%d 个服务器";
+"Portly, no servers" = "清快，没有服务器";
 "When new servers qualify, or after they're stopped automatically" = "出现新的清理建议，或自动停止服务器后通知";
 "When servers qualify" = "服务器符合清理条件时";
 "Whole Mac. Click for servers only." = "整个 Mac 的 CPU 占用，点击查看服务器。";
@@ -313,7 +309,7 @@
 "tools" = "工具";
 "up %@" = "已运行 %@";
 "wtp command" = "wtp 命令";
-"wtp points to a copy of WhatThePort that’s no longer there" = "wtp 指向的 WhatThePort 已不存在";
+"wtp points to a copy of Portly that’s no longer there" = "wtp 指向的清快已不存在";
 "That's over your %@ GB alert. %@" = "已超过 %@ GB 提醒阈值。%@";
 
 // Live captions
@@ -335,7 +331,7 @@
 "Couldn’t start captions" = "字幕不可用";
 "System Settings…" = "系统设置…";
 "Allow Speech Recognition in System Settings, then try again." = "请在系统设置中允许语音识别，然后重试。";
-"Allow Screen & System Audio Recording in System Settings, then restart WhatThePort." = "请在系统设置中允许屏幕与系统音频录制，然后重启 WhatThePort。";
+"Allow Screen & System Audio Recording in System Settings, then restart Portly." = "请在系统设置中允许屏幕与系统音频录制，然后重启清快。";
 "On-device recognition is unavailable for this language. Enable Dictation for it in System Settings, then try again." = "此语言的本机识别不可用。请在系统设置中启用对应语言的听写，然后重试。";
 "No display is available for capturing computer audio." = "未找到可用于采集电脑声音的显示器。";
 "English original" = "英语原文";
@@ -500,3 +496,9 @@
 "AI memory, connectors and databases. Stopping one turns its feature off." = "AI 记忆、连接器和数据库，关了对应功能会失效";
 "Show less" = "收起";
 "+ %d more · %@" = "＋ 另外 %d 项 · %@";
+
+/* Portly branding */
+"Portly" = "清快";
+"Based on" = "基于";
+"Credits" = "致谢";
+"Portly is an independent fork of Portly by Tom John, released under the MIT license." = "清快是 Tom John 的 WhatThePort 的独立派生版本，以 MIT 许可发布。";

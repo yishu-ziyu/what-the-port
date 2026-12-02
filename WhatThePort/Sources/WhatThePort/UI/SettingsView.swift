@@ -82,7 +82,7 @@ private struct GeneralPane: View {
                 Picker(L10n.text("Language"), selection: $language) {
                     ForEach(InterfaceLanguage.allCases, id: \.rawValue) { Text($0.label).tag($0.rawValue) }
                 }
-                Text(L10n.text("Restart WhatThePort to apply the language change."))
+                Text(L10n.text("Restart Portly to apply the language change."))
                     .font(Theme.caption).foregroundStyle(.secondary)
             }
             Section {
@@ -193,11 +193,11 @@ private struct CommandLineToolRow: View {
         switch state {
         case .installed: return L10n.text("Type wtp in any terminal to see and stop your servers")
         case .notInstalled: return L10n.text("Adds wtp to see and stop your servers from any terminal")
-        case .unavailable: return L10n.text("Move WhatThePort to Applications to add the wtp command")
+        case .unavailable: return L10n.text("Move Portly to Applications to add the wtp command")
         case .other(let path):
             return FileManager.default.fileExists(atPath: path)
                 ? L10n.format("%@ is another program: %@", CommandLineTool.linkPath, (path as NSString).abbreviatingWithTildeInPath)
-                : L10n.text("wtp points to a copy of WhatThePort that’s no longer there")
+                : L10n.text("wtp points to a copy of Portly that’s no longer there")
         }
     }
 
@@ -425,11 +425,11 @@ enum ToolDetection {
 
 private struct AboutPane: View {
     @ObservedObject private var updater = AppUpdater.shared
+    /// The fork's own home, then where it comes from. MIT asks us to keep the
+    /// original credit; the full notices ship in Contents/Resources/Licenses.
     private let links: [(label: String, value: String, url: String)] = [
-        (L10n.text("Website"), "tomjohn.design", "https://www.tomjohn.design"),
-        ("LinkedIn", "in/tomjohndesign", "https://www.linkedin.com/in/tomjohndesign"),
-        ("X", "@tomjohndesign", "https://x.com/tomjohndesign"),
-        ("GitHub", "tomjohndesign/what-the-port", "https://github.com/tomjohndesign/what-the-port"),
+        ("GitHub", "yishu-ziyu/what-the-port", FeedbackLink.repository),
+        (L10n.text("Based on"), "WhatThePort · Tom John", "https://github.com/tomjohndesign/what-the-port"),
     ]
 
     private var version: String {
@@ -445,7 +445,7 @@ private struct AboutPane: View {
                 VStack(spacing: 12) {
                     AppIconView(size: 88)
                     VStack(spacing: 4) {
-                        Text("WhatThePort").font(Theme.displaySans)
+                        Text(L10n.text("Portly")).font(Theme.displaySans)
                         Text(version).font(Theme.monoCaption).foregroundStyle(.secondary)
                     }
                     Text(L10n.text("Every dev server on your Mac, in the menu bar.")).foregroundStyle(.secondary)
@@ -490,18 +490,15 @@ private struct AboutPane: View {
                     .foregroundStyle(.secondary)
             }
             Section {
-                ExternalLinkRow(label: L10n.text("Enjoying WTP?"), value: L10n.text("Tip jar"), url: FeedbackLink.tip)
+                ForEach(links, id: \.label) { link in
+                    ExternalLinkRow(label: link.label, value: link.value, url: URL(string: link.url)!)
+                }
             } header: {
-                Text(L10n.text("Support"))
+                Text(L10n.text("Credits"))
             } footer: {
-                Text(L10n.text("WhatThePort is free and open source. If it saves you time, you can leave a tip of any amount through Stripe."))
+                Text(L10n.text("Portly is an independent fork of Portly by Tom John, released under the MIT license."))
                     .font(Theme.caption)
                     .foregroundStyle(.secondary)
-            }
-            Section(L10n.text("Made by Tomjohn")) {
-                ForEach(links, id: \.label) { link in
-                    ExternalLinkRow(label: L10n.text(link.label), value: link.value, url: URL(string: link.url)!)
-                }
             }
         }
     }
@@ -511,10 +508,7 @@ private struct AboutPane: View {
 enum FeedbackLink {
     enum Kind { case bug, feature }
 
-    static let repository = "https://github.com/tomjohndesign/what-the-port"
-
-    /// Redirects to the tip page (TIP_URL on the site), so it can change without an app update.
-    static let tip = URL(string: "https://whattheport.dev/tip")!
+    static let repository = "https://github.com/yishu-ziyu/what-the-port"
 
     static func issue(_ kind: Kind) -> URL {
         let body: String
@@ -538,7 +532,7 @@ enum FeedbackLink {
         case .feature:
             label = "enhancement"
             body = """
-            **What would you like WhatThePort to do?**
+            **What would you like Portly to do?**
 
 
             **Why would it help?**
@@ -564,7 +558,7 @@ enum FeedbackLink {
         #else
         let chip = "Intel"
         #endif
-        return "WhatThePort \(short) (\(build)) · macOS \(os.majorVersion).\(os.minorVersion).\(os.patchVersion) · \(chip)"
+        return "Portly \(short) (\(build)) · macOS \(os.majorVersion).\(os.minorVersion).\(os.patchVersion) · \(chip)"
     }
 }
 

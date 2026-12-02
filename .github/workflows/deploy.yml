@@ -21,8 +21,8 @@ jobs:
         run: ./build-localized.sh
       - name: Verify and package
         run: |
-          codesign --verify --deep --strict WhatThePort/.build/WhatThePort.app
-          ditto -c -k --sequesterRsrc --keepParent WhatThePort/.build/WhatThePort.app WhatThePort-ZH-${{ runner.arch }}.zip
+          codesign --verify --deep --strict WhatThePort/.build/Portly.app
+          ditto -c -k --sequesterRsrc --keepParent WhatThePort/.build/Portly.app Portly-${{ runner.arch }}.zip
       - uses: actions/upload-artifact@v4
         with:
           name: WhatThePort-ZH-${{ runner.arch }}

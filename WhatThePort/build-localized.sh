@@ -25,7 +25,10 @@ import sys
 path = Path(sys.argv[1])
 info = plistlib.loads(path.read_bytes())
 info['CFBundleIdentifier'] = 'com.whattheport.app.local.zh'
-info['CFBundleDisplayName'] = 'WhatThePort 中文版'
+info['CFBundleName'] = 'Portly'
+info['CFBundleDisplayName'] = 'Portly'
+# Finder, Dock and Launchpad show 清快 on a Chinese system, Portly otherwise.
+info['LSHasLocalizedDisplayName'] = True
 info['CFBundleDevelopmentRegion'] = 'en'
 info['CFBundleLocalizations'] = ['en', 'zh-Hans']
 for key in ('SUFeedURL', 'SUPublicEDKey'):
@@ -34,6 +37,13 @@ info['SUEnableAutomaticChecks'] = False
 info['SUAutomaticallyUpdate'] = False
 path.write_bytes(plistlib.dumps(info, sort_keys=False))
 PY
+
+for pair in "en:Portly" "zh-Hans:清快"; do
+    lang="${pair%%:*}"; name="${pair#*:}"
+    mkdir -p "${APP_DIR}/Contents/Resources/${lang}.lproj"
+    printf '"CFBundleName" = "%s";\n"CFBundleDisplayName" = "%s";\n' "${name}" "${name}" \
+        > "${APP_DIR}/Contents/Resources/${lang}.lproj/InfoPlist.strings"
+done
 
 mkdir -p "${APP_DIR}/Contents/Resources/Licenses"
 cp ../LICENSE ../NOTICE.md "${APP_DIR}/Contents/Resources/Licenses/"
@@ -50,4 +60,11 @@ fi
 
 codesign --force --sign "${CODE_SIGN_IDENTITY}" --options runtime --timestamp "${APP_DIR}"
 codesign --verify --deep --strict "${APP_DIR}"
-echo "Built local bilingual edition: ${APP_DIR}"
+
+# Ship under the product name. The executable and bundle id stay WhatThePort,
+# so macOS keeps the permissions it already granted.
+FINAL_DIR=".build/Portly.app"
+rm -rf "${FINAL_DIR}"
+mv "${APP_DIR}" "${FINAL_DIR}"
+codesign --verify --deep --strict "${FINAL_DIR}"
+echo "Built Portly (清快): ${FINAL_DIR}"

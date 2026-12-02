@@ -102,7 +102,6 @@
 "Done" = "Done";
 "Download and install updates automatically" = "Download and install updates automatically";
 "English" = "English";
-"Enjoying WTP?" = "Enjoying WTP?";
 "Every dev server on your Mac, in the menu bar." = "Every dev server on your Mac, in the menu bar.";
 "Every dev server on your Mac, in the menu bar. What it is, what branch it’s on, and what it’s costing you." = "Every dev server on your Mac, in the menu bar. What it is, what branch it’s on, and what it’s costing you.";
 "Everything else" = "Everything else";
@@ -123,7 +122,7 @@
 "Grows more than 500 MB in 10 minutes" = "Grows more than 500 MB in 10 minutes";
 "Have been idle for" = "Have been idle for";
 "Have been running for" = "Have been running for";
-"Help shape WhatThePort" = "Help shape WhatThePort";
+"Help shape Portly" = "Help shape Portly";
 "Idle %@ · no connections" = "Idle %@ · no connections";
 "Installed" = "Installed";
 "Installs when you quit. Some updates may ask to restart the app." = "Installs when you quit. Some updates may ask to restart the app.";
@@ -138,13 +137,12 @@
 "Link servers to Codex threads" = "Link servers to Codex threads";
 "Link servers to the session that started them" = "Link servers to the session that started them";
 "MERGED" = "MERGED";
-"Made by Tomjohn" = "Made by Tomjohn";
 "Memory" = "Memory";
 "Memory and leak alerts" = "Memory and leak alerts";
 "Menu bar icon" = "Menu bar icon";
-"Move WhatThePort to Applications first" = "Move WhatThePort to Applications first";
-"Move WhatThePort to Applications first." = "Move WhatThePort to Applications first.";
-"Move WhatThePort to Applications to add the wtp command" = "Move WhatThePort to Applications to add the wtp command";
+"Move Portly to Applications first" = "Move Portly to Applications first";
+"Move Portly to Applications first." = "Move Portly to Applications first.";
+"Move Portly to Applications to add the wtp command" = "Move Portly to Applications to add the wtp command";
 "Needs approval" = "Needs approval";
 "Needs the GitHub CLI (gh)" = "Needs the GitHub CLI (gh)";
 "Needs the GitHub CLI (gh), which wasn't found." = "Needs the GitHub CLI (gh), which wasn't found.";
@@ -165,7 +163,7 @@
 "Once a day: that the app ran and which features you used" = "Once a day: that the app ran and which features you used";
 "Only servers run by these processes show up." = "Only servers run by these processes show up.";
 "Open Notification Settings…" = "Open Notification Settings…";
-"Open WhatThePort" = "Open WhatThePort";
+"Open Portly" = "Open Portly";
 "Open app memory includes helper processes and compressed memory." = "Open app memory includes helper processes and compressed memory.";
 "Open code in" = "Open code in";
 "Open in Browser" = "Open in Browser";
@@ -191,14 +189,14 @@
 "Protected processes" = "Protected processes";
 "Pull request" = "Pull request";
 "Pull requests" = "Pull requests";
-"Quit WhatThePort" = "Quit WhatThePort";
+"Quit Portly" = "Quit Portly";
 "Ready in new terminal windows" = "Ready in new terminal windows";
 "Remove" = "Remove";
 "Replace…" = "Replace…";
 "Report a Bug…" = "Report a Bug…";
 "Report a bug" = "Report a bug";
 "Reset to defaults" = "Reset to defaults";
-"Restart WhatThePort to apply the language change." = "Restart WhatThePort to apply the language change.";
+"Restart Portly to apply the language change." = "Restart Portly to apply the language change.";
 "Restart with brew services restart %@" = "Restart with brew services restart %@";
 "Restart with the same command" = "Restart with the same command";
 "Restart. It will run outside the %@ session." = "Restart. It will run outside the %@ session.";
@@ -266,7 +264,6 @@
 "The dots settle into the colon in your menu bar. Press ⌥⌘P any time to open it." = "The dots settle into the colon in your menu bar. Press ⌥⌘P any time to open it.";
 "The updater couldn’t start: %@" = "The updater couldn’t start: %@";
 "Time" = "Time";
-"Tip jar" = "Tip jar";
 "Type wtp in any terminal to browse, open and stop your servers, with the same details and Clean up. Optional." = "Type wtp in any terminal to browse, open and stop your servers, with the same details and Clean up. Optional.";
 "Type wtp in any terminal to see and stop your servers" = "Type wtp in any terminal to see and stop your servers";
 "Type wtp in any terminal to see and stop your servers." = "Type wtp in any terminal to see and stop your servers.";
@@ -287,12 +284,11 @@
 "Watch ports" = "Watch ports";
 "Watch processes" = "Watch processes";
 "Website" = "Website";
-"Welcome to WhatThePort" = "Welcome to WhatThePort";
-"WhatThePort is free and open source. If it saves you time, you can leave a tip of any amount through Stripe." = "WhatThePort is free and open source. If it saves you time, you can leave a tip of any amount through Stripe.";
-"WhatThePort reads local session files and process info to put your servers in context." = "WhatThePort reads local session files and process info to put your servers in context.";
-"WhatThePort warns you when a server starts eating memory. Nothing about your servers leaves your Mac." = "WhatThePort warns you when a server starts eating memory. Nothing about your servers leaves your Mac.";
-"WhatThePort, %d servers" = "WhatThePort, %d servers";
-"WhatThePort, no servers" = "WhatThePort, no servers";
+"Welcome to Portly" = "Welcome to Portly";
+"Portly reads local session files and process info to put your servers in context." = "Portly reads local session files and process info to put your servers in context.";
+"Portly warns you when a server starts eating memory. Nothing about your servers leaves your Mac." = "Portly warns you when a server starts eating memory. Nothing about your servers leaves your Mac.";
+"Portly, %d servers" = "Portly, %d servers";
+"Portly, no servers" = "Portly, no servers";
 "When new servers qualify, or after they're stopped automatically" = "When new servers qualify, or after they're stopped automatically";
 "When servers qualify" = "When servers qualify";
 "Whole Mac. Click for servers only." = "Whole Mac. Click for servers only.";
@@ -313,7 +309,7 @@
 "tools" = "tools";
 "up %@" = "up %@";
 "wtp command" = "wtp command";
-"wtp points to a copy of WhatThePort that’s no longer there" = "wtp points to a copy of WhatThePort that’s no longer there";
+"wtp points to a copy of Portly that’s no longer there" = "wtp points to a copy of Portly that’s no longer there";
 "That's over your %@ GB alert. %@" = "That's over your %@ GB alert. %@";
 
 // Live captions
@@ -335,7 +331,7 @@
 "Couldn’t start captions" = "Couldn’t start captions";
 "System Settings…" = "System Settings…";
 "Allow Speech Recognition in System Settings, then try again." = "Allow Speech Recognition in System Settings, then try again.";
-"Allow Screen & System Audio Recording in System Settings, then restart WhatThePort." = "Allow Screen & System Audio Recording in System Settings, then restart WhatThePort.";
+"Allow Screen & System Audio Recording in System Settings, then restart Portly." = "Allow Screen & System Audio Recording in System Settings, then restart Portly.";
 "On-device recognition is unavailable for this language. Enable Dictation for it in System Settings, then try again." = "On-device recognition is unavailable for this language. Enable Dictation for it in System Settings, then try again.";
 "No display is available for capturing computer audio." = "No display is available for capturing computer audio.";
 "English original" = "English original";
@@ -500,3 +496,9 @@
 "AI memory, connectors and databases. Stopping one turns its feature off." = "AI memory, connectors and databases. Stopping one turns its feature off.";
 "Show less" = "Show less";
 "+ %d more · %@" = "+ %d more · %@";
+
+/* Portly branding */
+"Portly" = "Portly";
+"Based on" = "Based on";
+"Credits" = "Credits";
+"Portly is an independent fork of Portly by Tom John, released under the MIT license." = "Portly is an independent fork of Portly by Tom John, released under the MIT license.";

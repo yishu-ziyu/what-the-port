@@ -154,7 +154,7 @@ final class LiveCaptions: ObservableObject {
                 let captureError = error as NSError
                 if captureError.domain == SCStreamErrorDomain, captureError.code == -3801 {
                     permissionURL = URL(string: "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture")
-                    stop(message: L10n.text("Allow Screen & System Audio Recording in System Settings, then restart WhatThePort."))
+                    stop(message: L10n.text("Allow Screen & System Audio Recording in System Settings, then restart Portly."))
                 } else { stop(message: L10n.text(error.localizedDescription)) }
             }
         }
