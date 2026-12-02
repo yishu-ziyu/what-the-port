@@ -31,7 +31,7 @@
 
 ## 安装
 
-从本仓库 [Releases](https://github.com/yishu-ziyu/what-the-port/releases) 下载 `WhatThePort-ZH-2.5.1-arm64.zip`，解压后把 `Portly.app` 移入「应用程序」（中文系统里显示为「清快」）。旧的 `WhatThePort 中文版.app` 退出后可以删掉。启动后点击菜单栏图标，或按 **⌥⌘P**。
+从本仓库 [Releases](https://github.com/yishu-ziyu/what-the-port/releases) 下载最新的 `Portly-2.6.0-arm64.zip`，解压后把 `Portly.app` 移入「应用程序」（中文系统里显示为「清快」）。旧的 `WhatThePort 中文版.app` 退出后可以删掉。启动后点击菜单栏图标，或按 **⌥⌘P**。
 
 本次预发行要求 **Apple Silicon、macOS 14+**。应用使用本地 ad-hoc 签名，尚未经过 Developer ID 公证；macOS 可能要求在系统设置中确认来源。当前已在开发者的 Mac 上验证，尚未完成第二台 Mac 的安装验证。
 
