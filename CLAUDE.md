@@ -9,7 +9,7 @@ Read `AGENTS.md` first: its rules (never commit the DMG or `public/updates/`, ke
 An unofficial Simplified Chinese fork of Tom John's WhatThePort (`upstream` remote). Two products share the repo:
 
 - `WhatThePort/` — the native macOS menu bar app (SwiftPM, Swift 5.9, macOS 14+). Source of truth for product behavior.
-- Repo root — the Next.js 14 marketing site (`app/`, `content/`, `lib/`), rebranded as 清快 Portly and bilingual (Chinese `/`, English `/en`). It targets Vercel at `https://portly.vercel.app`.
+- Repo root — the Next.js 14 marketing site (`app/`, `content/`, `lib/`), rebranded as 清快 Portly and bilingual (Chinese `/`, English `/en`). It deploys to the Vercel project `portly` at `https://portly.yishuziyu.cn` (`vercel deploy --prod` from the repo root).
 
 Branches: `feature/simplified-chinese` carries only generic localization for an upstream PR; `main` adds fork-only packaging (own bundle ID, no updater), release notes and future features. Keep generic fixes upstreamable and fork policy out of that branch.
 

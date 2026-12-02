@@ -6,8 +6,8 @@ import { Marked } from 'marked'
 // renders the HTML pages and the .md versions that agents read (/index.md,
 // /guides/<slug>.md, /llms.txt, /llms-full.txt).
 
-// Production lives on Vercel's free subdomain until a custom domain is chosen.
-export const SITE_URL = 'https://portly.vercel.app'
+// Production: Vercel project `portly`, custom domain on Cloudflare DNS.
+export const SITE_URL = 'https://portly.yishuziyu.cn'
 export const SITE_NAME = '清快 Portly'
 export const SITE_TITLE = '清快 Portly：看清 Mac 上的每个开发服务和端口'
 export const SITE_DESCRIPTION =

@@ -1,6 +1,6 @@
 # 清快 Portly
 
-基于 [Tom John 的 WhatThePort](https://github.com/tomjohndesign/what-the-port) 的独立派生版本（MIT 许可），由 [yishu-ziyu](https://github.com/yishu-ziyu) 维护。网站：<https://portly.vercel.app>（中文）/ <https://portly.vercel.app/en>（English）。
+基于 [Tom John 的 WhatThePort](https://github.com/tomjohndesign/what-the-port) 的独立派生版本（MIT 许可），由 [yishu-ziyu](https://github.com/yishu-ziyu) 维护。网站：<https://portly.yishuziyu.cn>（中文）/ <https://portly.yishuziyu.cn/en>（English）。
 
 **当前提供中英双语的 Mac 开发服务监控；后续扩展到应用与开发服务的统一资源视图。** 应用管理扩展仍在规划，本次发行没有实现完整的应用管理功能。
 

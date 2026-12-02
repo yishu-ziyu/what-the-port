@@ -2,10 +2,10 @@
 
 > Every dev server on your Mac, in the menu bar. Portly is a free, open-source macOS menu bar app that shows what’s running on localhost: each dev server’s port, project, git branch, uptime, memory and CPU, and the Claude Code, Codex or Conductor session that started it. Stop the ones you forgot about in one click.
 
-- Website and interactive demo: https://portly.vercel.app
+- Website and interactive demo: https://portly.yishuziyu.cn
 - Download (Apple Silicon, macOS 14 or later): https://github.com/yishu-ziyu/what-the-port/releases/latest
 - Source code (MIT): https://github.com/yishu-ziyu/what-the-port
-- Guides: https://portly.vercel.app/guides
+- Guides: https://portly.yishuziyu.cn/guides
 - Price: free. No account.
 - Maintained by yishu-ziyu. An independent fork of WhatThePort by Tom John (https://github.com/tomjohndesign/what-the-port), MIT license.
 
