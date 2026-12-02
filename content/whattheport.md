@@ -1,13 +1,13 @@
-# WhatThePort
+# Portly
 
-> Every dev server on your Mac, in the menu bar. WhatThePort is a free, open-source macOS menu bar app that shows what’s running on localhost: each dev server’s port, project, git branch, uptime, memory and CPU, and the Claude Code, Codex or Conductor session that started it. Stop the ones you forgot about in one click.
+> Every dev server on your Mac, in the menu bar. Portly is a free, open-source macOS menu bar app that shows what’s running on localhost: each dev server’s port, project, git branch, uptime, memory and CPU, and the Claude Code, Codex or Conductor session that started it. Stop the ones you forgot about in one click.
 
-- Website and interactive demo: https://whattheport.dev
-- Download (Apple Silicon, macOS 14 or later): https://whattheport.dev/WhatThePort.dmg
-- Source code (MIT): https://github.com/tomjohndesign/what-the-port
-- Guides: https://whattheport.dev/guides
+- Website and interactive demo: https://portly.vercel.app
+- Download (Apple Silicon, macOS 14 or later): https://github.com/yishu-ziyu/what-the-port/releases/latest
+- Source code (MIT): https://github.com/yishu-ziyu/what-the-port
+- Guides: https://portly.vercel.app/guides
 - Price: free. No account.
-- Made by Tom John (https://tomjohn.design)
+- Maintained by yishu-ziyu. An independent fork of WhatThePort by Tom John (https://github.com/tomjohndesign/what-the-port), MIT license.
 
 ## What it does
 
@@ -26,11 +26,11 @@
 
 ## Install
 
-1. Download https://whattheport.dev/WhatThePort.dmg and open it.
-2. Drag WhatThePort onto the Applications shortcut, then open it from Applications.
+1. Download https://github.com/yishu-ziyu/what-the-port/releases/latest and open it.
+2. Drag Portly onto the Applications shortcut, then open it from Applications.
 3. Start a dev server, then click the dot grid in the menu bar or press ⌥⌘P.
 
-The prebuilt download is for Apple Silicon Macs running macOS 14 Sonoma or later. Updates are signed and install automatically when you quit. To build from source you need Swift 5.9 or later: `cd WhatThePort && swift build`.
+The prebuilt download is for Apple Silicon Macs running macOS 14 Sonoma or later. Updates are signed and install automatically when you quit. To build from source you need Swift 5.9 or later: `cd Portly && swift build`.
 
 ## The wtp command
 
@@ -47,7 +47,7 @@ wtp --version     Print the version
 
 ## How it works
 
-WhatThePort reads listening TCP sockets through `libproc`, then inspects each server’s process tree through `libproc` and `sysctl`: memory footprint, CPU time, working directory, arguments and environment. From the working directory it finds the project manifest (package.json, pyproject.toml, Cargo.toml, go.mod, Gemfile), framework and git branch. Session links come from environment variables that Claude Code and Conductor pass to the commands they run, and from Codex’s session files. It rescans every 2 seconds. In monorepos, sibling servers stay separate from their shared task runner. When one process serves several ports, each row shows the service’s usage; totals count each process once, and the memory bar divides shared usage between those ports. Stopping or restarting that process affects all ports it serves.
+Portly reads listening TCP sockets through `libproc`, then inspects each server’s process tree through `libproc` and `sysctl`: memory footprint, CPU time, working directory, arguments and environment. From the working directory it finds the project manifest (package.json, pyproject.toml, Cargo.toml, go.mod, Gemfile), framework and git branch. Session links come from environment variables that Claude Code and Conductor pass to the commands they run, and from Codex’s session files. It rescans every 2 seconds. In monorepos, sibling servers stay separate from their shared task runner. When one process serves several ports, each row shows the service’s usage; totals count each process once, and the memory bar divides shared usage between those ports. Stopping or restarting that process affects all ports it serves.
 
 By default it watches ports 3000–65535 and processes that look like dev servers: node, bun, deno, python, uvicorn, gunicorn, ruby, rails, puma, php, java, go, cargo, dotnet, elixir, nginx, postgres, redis, mongod, mysql and more. Both are configurable in Settings → Ports & processes.
 
@@ -59,7 +59,7 @@ There’s no account and no analytics SDK. Everything the app shows comes from y
 
 ## FAQ
 
-### Is WhatThePort free?
+### Is Portly free?
 
 Yes. It’s free and open source under the MIT license, with no account and no paid tier. There’s an optional tip jar.
 
@@ -69,7 +69,7 @@ The prebuilt download is for Apple Silicon Macs on macOS 14 Sonoma or later. You
 
 ### How is it different from `lsof` or `npx kill-port`?
 
-Those answer one question about one port. WhatThePort keeps every dev server in view all the time, names them by project and branch, shows memory and CPU for the server’s own process tree, warns you about leaks, links servers to the agent session that started them, and stops the whole tree, not just one PID.
+Those answer one question about one port. Portly keeps every dev server in view all the time, names them by project and branch, shows memory and CPU for the server’s own process tree, warns you about leaks, links servers to the agent session that started them, and stops the whole tree, not just one PID.
 
 ### Will it stop my database?
 
@@ -81,7 +81,7 @@ Yes. `wtp list --json` gives agents a machine-readable list of every server, its
 
 ### Where is the menu bar icon?
 
-It’s a small 5×5 dot grid showing a colon. If the menu bar is full, macOS hides icons that don’t fit: click » at its edge on macOS 27, or check System Settings → Menu Bar. Opening WhatThePort again from Finder or Spotlight shows the popover.
+It’s a small 5×5 dot grid showing a colon. If the menu bar is full, macOS hides icons that don’t fit: click » at its edge on macOS 27, or check System Settings → Menu Bar. Opening Portly again from Finder or Spotlight shows the popover.
 
 ## Fork-only AI usage (local build 21)
 

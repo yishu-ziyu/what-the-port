@@ -7,6 +7,7 @@ import { SectionCopy } from './Copy'
 import { DotMatrix } from './DotMatrix'
 import { BatteryIcon, DotGrid, GitHubIcon, WifiIcon } from './icons'
 import { GET_IT, GITHUB_URL, SECTIONS, TERMINAL } from './sections'
+import { useT } from './i18n'
 import { TerminalWindow } from './Terminal'
 
 type Props = {
@@ -52,6 +53,7 @@ function Clock() {
 // stays legible once the laptop is scaled down to fit the room.
 // Headlines scroll with the page via the --p custom property; everything else is fixed.
 export function Screen({ active, stars, onNavigate }: Props) {
+  const t = useT()
   const demo = useDemo(active)
   const alert = demo.running.some((s) => s.status === 'amber')
 
@@ -62,10 +64,12 @@ export function Screen({ active, stars, onNavigate }: Props) {
           <div
             key={section.id}
             className={styles.wallpaper}
-            style={{
-              '--wallpaper-step': index,
-              backgroundImage: `url(/wallpapers/${section.scene}.jpg)`,
-            } as CSSProperties}
+            style={
+              {
+                '--wallpaper-step': index,
+                backgroundImage: `url(/wallpapers/${section.scene}.jpg)`,
+              } as CSSProperties
+            }
           />
         ))}
       </div>
@@ -91,7 +95,7 @@ export function Screen({ active, stars, onNavigate }: Props) {
 
       <nav className={styles.menuBar}>
         <div className={styles.menus}>
-          <span className={`${styles.menuItem} ${styles.menuApp}`}>WhatThePort</span>
+          <span className={`${styles.menuItem} ${styles.menuApp}`}>{t('清快', 'Portly')}</span>
           {SECTIONS.map((section, index) => (
             <button
               key={section.id}
@@ -100,7 +104,7 @@ export function Screen({ active, stars, onNavigate }: Props) {
               data-active={index === active}
               onClick={() => onNavigate(index)}
             >
-              {section.menu}
+              {t(section.menuZh, section.menu)}
             </button>
           ))}
         </div>
@@ -110,7 +114,7 @@ export function Screen({ active, stars, onNavigate }: Props) {
             className={styles.statusItem}
             data-open={demo.open}
             onClick={() => demo.setOpen((open) => !open)}
-            aria-label={demo.open ? 'Close WhatThePort' : 'Open WhatThePort'}
+            aria-label={demo.open ? t('关闭清快', 'Close Portly') : t('打开清快', 'Open Portly')}
             aria-expanded={demo.open}
           >
             <DotGrid state={alert ? 'alert' : 'rest'} />
@@ -122,12 +126,31 @@ export function Screen({ active, stars, onNavigate }: Props) {
             <span className={styles.livesHere} data-visible={active === GET_IT && !demo.open} aria-hidden>
               It lives up here.
               <svg width="48" height="52" viewBox="0 0 48 52">
-                <path d="M4 48 C 26 46, 38 34, 40 6" fill="none" stroke="#FFFFFFB3" strokeWidth="1.25" strokeLinecap="round" />
-                <path d="M34.5 11 L40 5 L44.5 11.5" fill="none" stroke="#FFFFFFB3" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+                <path
+                  d="M4 48 C 26 46, 38 34, 40 6"
+                  fill="none"
+                  stroke="#FFFFFFB3"
+                  strokeWidth="1.25"
+                  strokeLinecap="round"
+                />
+                <path
+                  d="M34.5 11 L40 5 L44.5 11.5"
+                  fill="none"
+                  stroke="#FFFFFFB3"
+                  strokeWidth="1.25"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                />
               </svg>
             </span>
           </button>
-          <a className={styles.statusLink} href={GITHUB_URL} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+          <a
+            className={styles.statusLink}
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="GitHub"
+          >
             <GitHubIcon />
           </a>
           <WifiIcon />

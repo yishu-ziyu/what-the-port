@@ -67,7 +67,7 @@ Tell the agent how to check first. Add something like this to your project’s `
 ## Dev server
 
 Before starting a dev server, check whether one is already running for this folder:
-`lsof -nP -iTCP -sTCP:LISTEN` (or `wtp list --json` if WhatThePort is installed).
+`lsof -nP -iTCP -sTCP:LISTEN` (or `wtp list --json` if Portly is installed).
 Reuse it if it is. Use the port in `$CONDUCTOR_PORT` if set, otherwise 3000.
 Never start a second copy on another port.
 ```
@@ -77,9 +77,9 @@ Two more things help:
 - **Fail loudly on a busy port.** If the dev server exits on `EADDRINUSE` instead of moving to the next port, the agent sees the error and looks for the existing server. For Vite, set `server.strictPort: true`.
 - **Give each workspace its own port.** See [Running parallel coding agents without port chaos](/guides/parallel-coding-agents-git-worktrees-ports).
 
-## With WhatThePort
+## With Portly
 
-[WhatThePort](/) is a free menu bar app built for this. It links every server to the Claude Code, Codex or Conductor session that started it, using the same environment variables and session files described above. Click a server to see its session, branch, folder and command, then resume the conversation or stop the server and its own process tree.
+[Portly](/) is a free menu bar app built for this. It links every server to the Claude Code, Codex or Conductor session that started it, using the same environment variables and session files described above. Click a server to see its session, branch, folder and command, then resume the conversation or stop the server and its own process tree.
 
 **Clean up** preselects servers from deleted worktrees and servers that have been idle for hours, so the leftovers from last week’s agent sessions go in one click. You can set it to ask first or to run automatically; servers that are leaking memory are never stopped automatically, and Postgres and Redis are protected by default.
 
@@ -99,4 +99,4 @@ Agents can read the same list. `wtp list --json` prints every server with its po
 ]
 ```
 
-[Download WhatThePort](/WhatThePort.dmg) for Apple Silicon Macs on macOS 14 or later.
+[Download Portly](/Portly.dmg) for Apple Silicon Macs on macOS 14 or later.

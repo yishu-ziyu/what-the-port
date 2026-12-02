@@ -89,6 +89,6 @@ When two tools share a default, give one of them a different port in its dev scr
 
 ## See every server at once
 
-[WhatThePort](/) shows every dev server on your Mac in the menu bar, with its port, project name and git branch. If `:5173` and `:5174` are both there and both say `editor`, you know you have a duplicate, and you can stop the old one without opening a terminal.
+[Portly](/) shows every dev server on your Mac in the menu bar, with its port, project name and git branch. If `:5173` and `:5174` are both there and both say `editor`, you know you have a duplicate, and you can stop the old one without opening a terminal.
 
-[Download WhatThePort](/WhatThePort.dmg) (free, Apple Silicon, macOS 14 or later).
+[Download Portly](/Portly.dmg) (free, Apple Silicon, macOS 14 or later).

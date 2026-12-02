@@ -70,12 +70,12 @@ kill -- -$(ps -o pgid= -p <PID> | tr -d ' ')
 
 Five worktrees means five copies of your framework’s dev server, each with its own module graph and caches. A Next.js dev server commonly uses 500 MB to 2 GB. Multiply by five and a 16 GB Mac starts swapping. See [Dev servers eating your RAM](/guides/dev-server-memory-leak-mac).
 
-## With WhatThePort
+## With Portly
 
-[WhatThePort](/) was built for exactly this setup. Its menu bar list shows every server with its port, project and **branch**, so `:55390 feat/pricing` and `:55400 fix/nav` are easy to tell apart. Each server links back to the Conductor workspace or the Claude Code or Codex session that started it, and a server whose worktree has been deleted is labelled “Worktree deleted”.
+[Portly](/) was built for exactly this setup. Its menu bar list shows every server with its port, project and **branch**, so `:55390 feat/pricing` and `:55400 fix/nav` are easy to tell apart. Each server links back to the Conductor workspace or the Claude Code or Codex session that started it, and a server whose worktree has been deleted is labelled “Worktree deleted”.
 
-**Clean up** preselects those servers, plus any that have been idle for hours, and stops their own process trees together. Set it to Ask and WhatThePort notifies you when there’s something to clean up; set it to Automatic and it just happens.
+**Clean up** preselects those servers, plus any that have been idle for hours, and stops their own process trees together. Set it to Ask and Portly notifies you when there’s something to clean up; set it to Automatic and it just happens.
 
 For agents, `wtp list --json` returns every server with its `folder`, `branch`, `url` and `session`, so an agent can find the server for its own worktree instead of starting another.
 
-[Download WhatThePort](/WhatThePort.dmg) for Apple Silicon Macs on macOS 14 or later.
+[Download Portly](/Portly.dmg) for Apple Silicon Macs on macOS 14 or later.

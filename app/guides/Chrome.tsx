@@ -11,7 +11,7 @@ import { DOWNLOAD_URL, GITHUB_URL } from '../components/sections'
 
 export function DownloadButton({ location }: { location: string }) {
   return (
-    <a className={styles.download} href={DOWNLOAD_URL} download onClick={() => track('Download', { location })}>
+    <a className={styles.download} href={DOWNLOAD_URL} target="_blank" rel="noopener noreferrer" onClick={() => track('Download', { location })}>
       <AppleIcon />
       <span>
         Download<span className={styles.forMac}> for macOS</span>
@@ -75,7 +75,7 @@ function TryIt() {
       <button type="button" className={styles.tryButton} onClick={toggle} aria-expanded={open} aria-controls="demo-popover">
         Try WTP
       </button>
-      <div id="demo-popover" className={styles.demoPanel} data-open={open} role="dialog" aria-label="WhatThePort demo">
+      <div id="demo-popover" className={styles.demoPanel} data-open={open} role="dialog" aria-label="Portly demo">
         <p className={styles.demoLabel}>
           <span className={styles.demoBadge}>Demo</span>
           Sample servers, not your Mac. Nothing here touches real processes.
@@ -94,7 +94,7 @@ export function Header() {
       <div className={styles.header}>
         <a className={styles.brand} href="/">
           <DotGrid size={22} state="currentColor" />
-          WhatThePort
+          Portly
         </a>
         <nav className={styles.nav} aria-label="Main">
           <a className={styles.navLink} href="/guides">
@@ -117,21 +117,25 @@ export function Footer() {
       <div className={styles.footerInner}>
         <span className={styles.footerBrand}>
           <DotGrid size={18} />
-          WhatThePort
+          Portly
         </span>
-        <span className={styles.footerMeta}>Free and open source · Made by Tomjohn</span>
+        <span className={styles.footerMeta}>
+          Free and open source · Based on{' '}
+          <a href="https://github.com/tomjohndesign/what-the-port" target="_blank" rel="noopener noreferrer">
+            WhatThePort
+          </a>{' '}
+          by Tom John (MIT)
+        </span>
         <nav className={styles.footerLinks} aria-label="Footer">
           <a href="/">Home</a>
           <a href="/guides">Guides</a>
-          <a href={DOWNLOAD_URL} download onClick={() => track('Download', { location: 'guides-footer' })}>
+          <a href={DOWNLOAD_URL} target="_blank" rel="noopener noreferrer" onClick={() => track('Download', { location: 'guides-footer' })}>
             Download
           </a>
           <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
             GitHub <span aria-hidden="true">↗</span>
           </a>
-          <a href="https://tomjohn.design" target="_blank" rel="noopener noreferrer">
-            tomjohn.design <span aria-hidden="true">↗</span>
-          </a>
+          <a href="/">中文</a>
         </nav>
       </div>
     </footer>

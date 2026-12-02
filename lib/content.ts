@@ -6,18 +6,31 @@ import { Marked } from 'marked'
 // renders the HTML pages and the .md versions that agents read (/index.md,
 // /guides/<slug>.md, /llms.txt, /llms-full.txt).
 
-export const SITE_URL = 'https://whattheport.dev'
-export const SITE_NAME = 'WhatThePort'
-export const SITE_TITLE = 'WhatThePort: see every dev server and port on your Mac'
+// Production lives on Vercel's free subdomain until a custom domain is chosen.
+export const SITE_URL = 'https://portly.vercel.app'
+export const SITE_NAME = '清快 Portly'
+export const SITE_TITLE = '清快 Portly：看清 Mac 上的每个开发服务和端口'
 export const SITE_DESCRIPTION =
-  'A free, open-source macOS menu bar app that shows what’s running on localhost: every dev server’s port, project, git branch, memory and the Claude Code, Codex or Conductor session that started it. Stop the ones you forgot in one click.'
-export const AUTHOR = { name: 'Tom John', url: 'https://tomjohn.design' }
-export const GITHUB_URL = 'https://github.com/tomjohndesign/what-the-port'
+  '免费开源的 macOS 菜单栏应用：显示本机每个开发服务的端口、项目、分支、内存，以及启动它的 Claude Code、Codex 或 Conductor 会话。按“可清理 / 在用 / 后台工具”分组，忘了关的一键停掉。'
+export const SITE_TITLE_EN = 'Portly: see every dev server and port on your Mac'
+export const SITE_DESCRIPTION_EN =
+  'A free, open-source macOS menu bar app that shows what’s running on localhost: every dev server’s port, project, git branch, memory and the Claude Code, Codex or Conductor session that started it, grouped into what you can clean up, what’s in use and background tools.'
+export const AUTHOR = {
+  name: 'yishu-ziyu',
+  url: 'https://github.com/yishu-ziyu',
+}
+export const GITHUB_URL = 'https://github.com/yishu-ziyu/what-the-port'
+// Portly is a fork; MIT asks us to keep the original credit.
+export const UPSTREAM = {
+  name: 'WhatThePort',
+  author: 'Tom John',
+  url: 'https://github.com/tomjohndesign/what-the-port',
+}
 export const OG_IMAGE = {
   url: '/og-image.png',
   width: 1200,
   height: 630,
-  alt: 'What the port?! Your dev servers, in the menu bar. WhatThePort server list on an amber background.',
+  alt: 'Portly server list on an amber background.',
 }
 
 const CONTENT = path.join(process.cwd(), 'content')
@@ -60,7 +73,10 @@ export function getGuides(): Guide[] {
         published: data.published,
         updated: data.updated || data.published,
         order: Number(data.order) || 99,
-        keywords: (data.keywords || '').split(',').map((k) => k.trim()).filter(Boolean),
+        keywords: (data.keywords || '')
+          .split(',')
+          .map((k) => k.trim())
+          .filter(Boolean),
         markdown: body.trim(),
       }
     })

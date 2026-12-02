@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository. The product is 清快 / Portly, a fork of WhatThePort; see “Branding and attribution” in `AGENTS.md`.
 
 Read `AGENTS.md` first: its rules (never commit the DMG or `public/updates/`, keep the marketing demo in sync with the native UI, guide authoring rules) apply here too and are not repeated below.
 
@@ -9,7 +9,7 @@ Read `AGENTS.md` first: its rules (never commit the DMG or `public/updates/`, ke
 An unofficial Simplified Chinese fork of Tom John's WhatThePort (`upstream` remote). Two products share the repo:
 
 - `WhatThePort/` — the native macOS menu bar app (SwiftPM, Swift 5.9, macOS 14+). Source of truth for product behavior.
-- Repo root — the Next.js 14 marketing site (`app/`, `content/`, `lib/`), inherited from upstream. The fork does not deploy it.
+- Repo root — the Next.js 14 marketing site (`app/`, `content/`, `lib/`), rebranded as 清快 Portly and bilingual (Chinese `/`, English `/en`). It targets Vercel at `https://portly.vercel.app`.
 
 Branches: `feature/simplified-chinese` carries only generic localization for an upstream PR; `main` adds fork-only packaging (own bundle ID, no updater), release notes and future features. Keep generic fixes upstreamable and fork policy out of that branch.
 
@@ -23,13 +23,13 @@ swift run                                 # run the menu bar app
 swift run WhatThePort --tui               # terminal UI (same as the `wtp` symlink)
 swift test --jobs 4                       # all tests (Swift Testing, not XCTest)
 swift test --filter LocalizationTests     # one suite; append /methodName for one test
-./build-localized.sh                      # fork release: .build/WhatThePort.app, bundle id com.whattheport.app.local.zh, updater removed, ad-hoc signed
+./build-localized.sh                      # fork release: .build/Portly.app, bundle id com.whattheport.app.local.zh, updater removed, ad-hoc signed
 ./build-app.sh                            # upstream-style bundle (Sparkle feed from update-config.env)
 ```
 
 Snapshot rendering without saving preferences: run the built binary with `--snapshot <dir>` or `--snapshot-onboarding <dir>`, plus `--ui-language zh-Hans|en`.
 
-Website (repo root): `npm run dev`, `npm run build`. `prebuild` runs `scripts/check-*.mjs`; `check-usage-features` fails if `middleware.ts` and `Usage.Feature` in `Usage.swift` disagree.
+Website (repo root): `npm run dev`, `npm run build`. Downloads redirect to GitHub Releases (`next.config.js`); there is no usage endpoint or tip page.
 
 CI: `.github/workflows/deploy.yml` in this fork is manual-only (`workflow_dispatch`) — it runs tests, `build-localized.sh`, and uploads a zip artifact. It does not deploy the site or publish a release. README sections in `UPSTREAM_README.md` about automatic Vercel deployment describe upstream, not this fork.
 
@@ -52,7 +52,7 @@ Scan pipeline (`Engine/`):
 - UI strings go through `L10n.text("English text")`; the English string is the key and the fallback. Add every new key to both `Resources/en.lproj/Localizable.strings` and `Resources/zh-Hans.lproj/Localizable.strings` — `LocalizationTests` checks key sets match and format placeholders agree.
 - Do not translate commands, paths, branch names, brands, CLI/TUI output, or JSON keys. `wtp` output stays English.
 - Language changes apply after restart. `L10n` resolves the resource bundle embedded by `build-app.sh` before the dev-build fallback; SwiftPM may normalize `.lproj` folder names, so don't hardcode their spelling.
-- The website stays English; see `LOCALIZATION.md`.
+- The website is bilingual; see `LOCALIZATION.md` and `AGENTS.md`.
 
 ## Docs
 

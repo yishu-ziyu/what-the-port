@@ -1,6 +1,6 @@
-# WhatThePort 中文版
+# 清快 Portly
 
-基于 [Tom John 的 WhatThePort](https://github.com/tomjohndesign/what-the-port) 的非官方派生版本，由 [yishu-ziyu](https://github.com/yishu-ziyu) 维护。
+基于 [Tom John 的 WhatThePort](https://github.com/tomjohndesign/what-the-port) 的独立派生版本（MIT 许可），由 [yishu-ziyu](https://github.com/yishu-ziyu) 维护。网站：<https://portly.vercel.app>（中文）/ <https://portly.vercel.app/en>（English）。
 
 **当前提供中英双语的 Mac 开发服务监控；后续扩展到应用与开发服务的统一资源视图。** 应用管理扩展仍在规划，本次发行没有实现完整的应用管理功能。
 
@@ -31,7 +31,7 @@
 
 ## 安装
 
-从本仓库 [Releases](https://github.com/yishu-ziyu/what-the-port/releases) 下载 `WhatThePort-ZH-2.5.1-arm64.zip`，解压后把 `WhatThePort 中文版.app` 移入「应用程序」。启动后点击菜单栏图标，或按 **⌥⌘P**。
+从本仓库 [Releases](https://github.com/yishu-ziyu/what-the-port/releases) 下载 `WhatThePort-ZH-2.5.1-arm64.zip`，解压后把 `Portly.app` 移入「应用程序」（中文系统里显示为「清快」）。旧的 `WhatThePort 中文版.app` 退出后可以删掉。启动后点击菜单栏图标，或按 **⌥⌘P**。
 
 本次预发行要求 **Apple Silicon、macOS 14+**。应用使用本地 ad-hoc 签名，尚未经过 Developer ID 公证；macOS 可能要求在系统设置中确认来源。当前已在开发者的 Mac 上验证，尚未完成第二台 Mac 的安装验证。
 
@@ -45,7 +45,7 @@ swift test --jobs 4
 ./build-localized.sh
 ```
 
-需要 Xcode/Swift 工具链，首次构建会下载 SwiftPM 依赖。产物为 `.build/WhatThePort.app`。发布包带有相关许可文本；本仓库不包含编译缓存或应用二进制。
+需要 Xcode/Swift 工具链，首次构建会下载 SwiftPM 依赖。产物为 `.build/Portly.app`。发布包带有相关许可文本；本仓库不包含编译缓存或应用二进制。
 
 ## 与上游协作
 

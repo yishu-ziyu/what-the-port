@@ -32,24 +32,52 @@ export type ServerGroup = 'cleanable' | 'inUse' | 'background'
 export const serverGroup = (s: Server): ServerGroup =>
   s.background ? 'background' : s.cleanUp?.suggested ? 'cleanable' : 'inUse'
 
-export const GROUPS: { id: ServerGroup; title: string; note: string }[] = [
-  { id: 'cleanable', title: 'Can clean up', note: "No connections. Stopping these won't affect your work." },
-  { id: 'inUse', title: 'In use', note: 'Started recently or has connections' },
-  { id: 'background', title: 'Background tools', note: 'AI memory, connectors and databases. Stopping one turns its feature off.' },
+export const GROUPS: {
+  id: ServerGroup
+  title: string
+  note: string
+  titleZh: string
+  noteZh: string
+}[] = [
+  {
+    id: 'cleanable',
+    title: 'Can clean up',
+    note: "No connections. Stopping these won't affect your work.",
+    titleZh: '可清理',
+    noteZh: '没有连接，关掉不影响正在做的事',
+  },
+  {
+    id: 'inUse',
+    title: 'In use',
+    note: 'Started recently or has connections',
+    titleZh: '在用',
+    noteZh: '刚启动或有连接',
+  },
+  {
+    id: 'background',
+    title: 'Background tools',
+    note: 'AI memory, connectors and databases. Stopping one turns its feature off.',
+    titleZh: '后台工具',
+    noteZh: 'AI 记忆、连接器和数据库，关了对应功能会失效',
+  },
 ]
 
 export const SERVERS: Server[] = [
   {
     port: '3000',
-    name: 'what-the-port',
+    name: 'portly',
     branch: 'menubar-port-monitor',
     status: 'on',
     memory: 1240,
     cpu: 12,
     cpuNote: 'spikes on rebuild',
     uptime: 'up 3h 12m',
-    context: { agent: 'claude', text: 'what the port · up 3h' },
-    session: { agent: 'claude', title: 'Dot-grid menu bar icon', id: '68c8fda6' },
+    context: { agent: 'claude', text: 'portly · up 3h' },
+    session: {
+      agent: 'claude',
+      title: 'Dot-grid menu bar icon',
+      id: '68c8fda6',
+    },
     chart: 'steady',
     spark: 'M0 13 L4 12 L8 12.5 L12 10 L16 11 L20 8 L24 9 L28 7 L32 8 L36 6 L40 6.5 L44 5',
     processes: [
@@ -58,7 +86,7 @@ export const SERVERS: Server[] = [
       { pid: 48214, command: 'tailwindcss --watch', memory: 26, cpu: 0 },
     ],
     info: [
-      ['Folder', '~/conductor/workspaces/what-the-port/providence'],
+      ['Folder', '~/conductor/workspaces/portly/providence'],
       ['Framework', 'Next.js 14'],
       ['Command', 'npm run dev'],
       ['PID', '48213'],
@@ -68,14 +96,14 @@ export const SERVERS: Server[] = [
   },
   {
     port: '3001',
-    name: 'tomjohn.design',
+    name: 'portfolio-site',
     branch: 'main',
     status: 'on',
     memory: 612,
     cpu: 2,
     cpuNote: 'quiet',
     uptime: 'up 1d 4h',
-    context: { text: 'tomjohn.design · up 1d' },
+    context: { text: 'portfolio site · up 1d' },
     chart: 'steady',
     spark: 'M0 10 L4 10.5 L8 9.5 L12 10 L16 9 L20 10 L24 9.5 L28 10 L32 9 L36 9.5 L40 9 L44 9.5',
     processes: [
@@ -83,7 +111,7 @@ export const SERVERS: Server[] = [
       { pid: 30878, command: 'esbuild', memory: 41, cpu: 0 },
     ],
     info: [
-      ['Folder', '~/Sites/tomjohn.design'],
+      ['Folder', '~/Sites/portfolio-site'],
       ['Framework', 'Astro 4'],
       ['Command', 'npm run dev -- --port 3001'],
       ['PID', '30877'],
@@ -116,7 +144,11 @@ export const SERVERS: Server[] = [
       ['Started', 'Today 7:58 AM'],
       ['Workspace', 'lisbon'],
     ],
-    cleanUp: { reason: 'idle', note: 'Idle 5h · no connections', suggested: true },
+    cleanUp: {
+      reason: 'idle',
+      note: 'Idle 5h · no connections',
+      suggested: true,
+    },
   },
   {
     port: '6006',
@@ -144,7 +176,11 @@ export const SERVERS: Server[] = [
       ['Started', 'Today 10:44 AM'],
       ['Git', '3 changed files'],
     ],
-    cleanUp: { reason: 'leaking', note: 'Leaking · +1.1 GB in 10 min', suggested: false },
+    cleanUp: {
+      reason: 'leaking',
+      note: 'Leaking · +1.1 GB in 10 min',
+      suggested: false,
+    },
   },
   {
     port: '8000',
@@ -181,7 +217,14 @@ export const SERVERS: Server[] = [
     context: { text: 'Homebrew · up 6d' },
     chart: 'flat',
     spark: 'M0 11 L8 11 L16 10.5 L24 11 L32 11 L40 10.5 L44 11',
-    processes: [{ pid: 812, command: 'postgres -D /opt/homebrew/var/postgresql@16', memory: 148, cpu: 0 }],
+    processes: [
+      {
+        pid: 812,
+        command: 'postgres -D /opt/homebrew/var/postgresql@16',
+        memory: 148,
+        cpu: 0,
+      },
+    ],
     info: [
       ['Folder', '/opt/homebrew/var/postgresql@16'],
       ['Service', 'postgresql@16 (Homebrew)'],
@@ -189,7 +232,10 @@ export const SERVERS: Server[] = [
       ['PID', '812'],
       ['Started', 'Wed 9:15 AM'],
     ],
-    background: { name: 'postgresql@16', note: 'Off: apps that use it stop working' },
+    background: {
+      name: 'postgresql@16',
+      note: 'Off: apps that use it stop working',
+    },
   },
 ]
 
@@ -222,7 +268,9 @@ export function serverResources(servers: Server[]) {
 
 // Closing a process closes all its listening ports. Independent siblings stay up.
 export function stoppedPorts(servers: Server[], selected: string[]) {
-  const targets = new Set(servers.filter((s) => selected.includes(s.port)).flatMap((s) => s.processes.map((p) => p.pid)))
+  const targets = new Set(
+    servers.filter((s) => selected.includes(s.port)).flatMap((s) => s.processes.map((p) => p.pid)),
+  )
   return servers.filter((s) => s.processes.some((p) => targets.has(p.pid))).map((s) => s.port)
 }
 
@@ -274,7 +322,11 @@ export function memoryChart(server: Server) {
       (y - last) * (server.chart === 'leaking' ? 1126 / (raw[0] - last) : server.chart === 'flat' ? 0.1 : 8),
   )
   const top = Math.max(2048, ...values.map((mb) => mb * 1.1))
-  const points = values.map((mb, i) => ({ x: (i * 328) / (values.length - 1), y: 56 * (1 - mb / top), memory: mb }))
+  const points = values.map((mb, i) => ({
+    x: (i * 328) / (values.length - 1),
+    y: 56 * (1 - mb / top),
+    memory: mb,
+  }))
   return {
     points,
     line: `M${points.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' L')}`,

@@ -63,7 +63,7 @@ Add up the `rss` column (in kilobytes) for a rough total. Next.js and Storybook 
 
 The commands above answer the question once. If you run more than a couple of servers, or let coding agents start them for you, you’ll want the answer all the time.
 
-[WhatThePort](/) is a free, open-source menu bar app that does exactly what the loop above does, every two seconds: it reads listening sockets through `libproc`, then inspects each process tree for its folder, command, memory and CPU. Shared monorepo runners do not combine sibling servers into one tree, and totals count processes shared across ports only once. Standard Homebrew and python.org Python framework interpreters are detected too. For each server it shows:
+[Portly](/) is a free, open-source menu bar app that does exactly what the loop above does, every two seconds: it reads listening sockets through `libproc`, then inspects each process tree for its folder, command, memory and CPU. Shared monorepo runners do not combine sibling servers into one tree, and totals count processes shared across ports only once. Standard Homebrew and python.org Python framework interpreters are detected too. For each server it shows:
 
 - the port, with a stable color so `:3000` always looks the same
 - the project name from `package.json`, `pyproject.toml`, `Cargo.toml`, `go.mod` or `Gemfile`, and the framework
@@ -73,4 +73,4 @@ The commands above answer the question once. If you run more than a couple of se
 
 Press ⌥⌘P to open it, click a server to open it in the browser, or stop it. Prefer the terminal? `wtp` shows the same list there, and `wtp list --json` prints it for scripts.
 
-[Download WhatThePort](/WhatThePort.dmg) for Apple Silicon Macs on macOS 14 or later, or [try the interactive demo](/).
+[Download Portly](/Portly.dmg) for Apple Silicon Macs on macOS 14 or later, or [try the interactive demo](/).

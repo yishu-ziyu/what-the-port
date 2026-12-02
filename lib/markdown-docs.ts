@@ -1,11 +1,11 @@
-import { SITE_DESCRIPTION, SITE_URL, getGuides, getOverview, guideMarkdown } from './content'
+import { GITHUB_URL, SITE_DESCRIPTION_EN, SITE_URL, UPSTREAM, getGuides, getOverview, guideMarkdown } from './content'
 
 // Plain-text versions of the site for agents and LLMs. Served at /index.md,
 // /guides.md, /guides/<slug>.md (see middleware.ts), /llms.txt and /llms-full.txt.
 
 export function guidesIndexMarkdown() {
   return [
-    '# WhatThePort guides',
+    '# Portly guides',
     '> Practical guides to ports, dev servers and coding agents on macOS.',
     ...getGuides().map((guide) => `- [${guide.title}](${SITE_URL}/guides/${guide.slug}.md): ${guide.description}`),
   ].join('\n\n')
@@ -15,9 +15,15 @@ export function guidesIndexMarkdown() {
 export function markdownDocs() {
   const docs = new Map<string, { markdown: string; canonical: string }>()
   docs.set('index', { markdown: getOverview(), canonical: SITE_URL })
-  docs.set('guides', { markdown: guidesIndexMarkdown(), canonical: `${SITE_URL}/guides` })
+  docs.set('guides', {
+    markdown: guidesIndexMarkdown(),
+    canonical: `${SITE_URL}/guides`,
+  })
   for (const guide of getGuides()) {
-    docs.set(`guides/${guide.slug}`, { markdown: guideMarkdown(guide), canonical: `${SITE_URL}/guides/${guide.slug}` })
+    docs.set(`guides/${guide.slug}`, {
+      markdown: guideMarkdown(guide),
+      canonical: `${SITE_URL}/guides/${guide.slug}`,
+    })
   }
   return docs
 }
@@ -25,19 +31,19 @@ export function markdownDocs() {
 // https://llmstxt.org
 export function llmsTxt() {
   const guides = getGuides()
-  return `# WhatThePort
+  return `# Portly (清快)
 
-> ${SITE_DESCRIPTION}
+> ${SITE_DESCRIPTION_EN}
 
-WhatThePort is a native Swift menu bar app for Apple Silicon Macs on macOS 14 or later. It's free, open source (MIT) and needs no account. It also installs a \`wtp\` terminal command; \`wtp list --json\` prints every running dev server (port, url, pid, name, branch, framework, folder, command, memory, CPU, status and the agent session that started it) for scripts and coding agents.
+Portly is an independent fork of [${UPSTREAM.name}](${UPSTREAM.url}) by ${UPSTREAM.author}, under the MIT license. It is a native Swift menu bar app for Apple Silicon Macs on macOS 14 or later. It's free, open source (MIT) and needs no account. It also installs a \`wtp\` terminal command; \`wtp list --json\` prints every running dev server (port, url, pid, name, branch, framework, folder, command, memory, CPU, status and the agent session that started it) for scripts and coding agents.
 
 Every page on this site is also available as Markdown: add \`.md\` to its URL, or request it with \`Accept: text/markdown\`.
 
 ## Product
 
-- [WhatThePort overview](${SITE_URL}/index.md): features, install, the wtp command and its JSON output, how it works, privacy and FAQ
-- [Download for macOS](${SITE_URL}/WhatThePort.dmg): the latest signed release, as a disk image
-- [Source code on GitHub](https://github.com/tomjohndesign/what-the-port): README, Swift source and releases
+- [Portly overview](${SITE_URL}/index.md): features, install, the wtp command and its JSON output, how it works, privacy and FAQ
+- [Download for macOS](${GITHUB_URL}/releases/latest): the latest release on GitHub
+- [Source code on GitHub](${GITHUB_URL}): README, Swift source and releases
 
 ## Guides
 

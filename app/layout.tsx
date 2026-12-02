@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     'git worktrees',
     'memory leak',
   ],
-  alternates: { canonical: '/', types: { 'text/markdown': '/index.md' } },
+  alternates: { canonical: '/', languages: { 'zh-CN': '/', en: '/en' }, types: { 'text/markdown': '/index.md' } },
   robots: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
   icons: {
     icon: [
@@ -68,7 +68,7 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="en">
+    <html lang="zh-CN">
       <head>
         <link rel="preload" href="/fonts/Geist-Regular.ttf" as="font" type="font/ttf" crossOrigin="" />
         <link rel="preload" href="/fonts/Geist-Medium.ttf" as="font" type="font/ttf" crossOrigin="" />

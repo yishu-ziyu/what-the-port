@@ -5,6 +5,7 @@ import styles from './landing.module.css'
 import AIUsageDemo from './AIUsageDemo'
 import { AMBER, BackIcon, Chevron, ClaudeIcon, CodexIcon, Colon, DotGrid, OpenIcon, VercelIcon } from './icons'
 import { GET_IT, TERMINAL } from './sections'
+import { useT } from './i18n'
 import {
   type Agent,
   type Server,
@@ -23,10 +24,11 @@ import {
   stoppedPorts,
 } from './servers'
 
-// A working copy of the WhatThePort popover. Scrolling picks the view for each
+// A working copy of the Portly popover. Scrolling picks the view for each
 // section; clicking around works like the real app until the next section.
 
-type View = { name: 'list' } | { name: 'detail'; port: string } | { name: 'cleanUp' } | { name: 'usage' } | { name: 'settings' }
+type View =
+  { name: 'list' } | { name: 'detail'; port: string } | { name: 'cleanUp' } | { name: 'usage' } | { name: 'settings' }
 
 const SECTION_VIEWS: View[] = [
   { name: 'list' },
@@ -139,6 +141,7 @@ function Frame({ children, viewKey }: { children: ReactNode; viewKey: string }) 
 }
 
 export function AppPopover({ demo }: { demo: Demo }) {
+  const t = useT()
   const { view, direction } = demo
   const key =
     view.name === 'detail'
@@ -154,7 +157,8 @@ export function AppPopover({ demo }: { demo: Demo }) {
   let content: ReactNode
   if (view.name === 'usage') content = <AIUsageDemo />
   else if (view.name === 'settings') content = <DemoSettings demo={demo} />
-  else if (view.name === 'detail') content = <DetailView demo={demo} server={SERVERS.find((s) => s.port === view.port)!} />
+  else if (view.name === 'detail')
+    content = <DetailView demo={demo} server={SERVERS.find((s) => s.port === view.port)!} />
   else content = <ListView demo={demo} />
 
   return (
@@ -162,8 +166,12 @@ export function AppPopover({ demo }: { demo: Demo }) {
       <div key={key} className={styles.view} style={{ ['--dir' as string]: direction }}>
         {demo.aiUsageEnabled && view.name !== 'settings' && (
           <div className={styles.usageTabs} role="tablist" aria-label="Page">
-            <button role="tab" aria-selected={view.name !== 'usage'} onClick={() => demo.go({ name: 'list' }, -1)}>Servers</button>
-            <button role="tab" aria-selected={view.name === 'usage'} onClick={() => demo.go({ name: 'usage' }, 1)}>AI usage</button>
+            <button role="tab" aria-selected={view.name !== 'usage'} onClick={() => demo.go({ name: 'list' }, -1)}>
+              {t('服务器', 'Servers')}
+            </button>
+            <button role="tab" aria-selected={view.name === 'usage'} onClick={() => demo.go({ name: 'usage' }, 1)}>
+              {t('AI 用量', 'AI usage')}
+            </button>
           </div>
         )}
         {content}
@@ -173,13 +181,19 @@ export function AppPopover({ demo }: { demo: Demo }) {
 }
 
 function DemoSettings({ demo }: { demo: Demo }) {
+  const t = useT()
   return (
     <div className={styles.popSection}>
-      <Header title="General" onBack={() => demo.go({ name: 'list' }, -1)} />
+      <Header title={t('通用', 'General')} onBack={() => demo.go({ name: 'list' }, -1)} />
       <div className={styles.usageSetting}>
         <div>
-          <strong>Show AI usage</strong>
-          <div className={styles.usageSettingCaption}>Opening the AI usage tab starts token tracking and quota checks.</div>
+          <strong>{t('显示 AI 用量', 'Show AI usage')}</strong>
+          <div className={styles.usageSettingCaption}>
+            {t(
+              '打开 AI 用量页后开始统计用量和查询额度。',
+              'Opening the AI usage tab starts token tracking and quota checks.',
+            )}
+          </div>
         </div>
         <button
           type="button"
@@ -226,7 +240,27 @@ function useFlash() {
   return [flash, trigger] as const
 }
 
+// Demo rows are written in English; the Chinese page shows them the way the
+// zh-Hans app does.
+const ZH_ROW: [RegExp, string][] = [
+  [/^Worktree deleted/, '目录已删除'],
+  [/Leaking · /, '泄漏 · '],
+  [/\+([\d.]+ [GM]B) in 10 min/, '10 分钟内 +$1'],
+  [/Off: apps that use it stop working/, '关了：依赖它的程序会出错'],
+  [/no connections/, '没有连接'],
+  [/\bIdle /, '闲置 '],
+  [/\bidle /, '闲置 '],
+  [/\bup /, '已运行 '],
+  [/(\d+)d\b/g, '$1 天'],
+  [/(\d+)h\b/g, '$1 小时'],
+  [/(\d+)m\b/g, '$1 分钟'],
+]
+const rowText = (s: Server) =>
+  s.background?.note ?? (s.context.tone === 'amber' || s.status === 'idle' ? s.context.text : s.uptime)
+const zhRow = (text: string) => ZH_ROW.reduce((out, [pattern, to]) => out.replace(pattern, to), text)
+
 function ListView({ demo }: { demo: Demo }) {
+  const t = useT()
   const [flash, trigger] = useFlash()
   const cleaning = demo.view.name === 'cleanUp'
   const [focus, setFocus] = useState<string | null>(null)
@@ -240,7 +274,16 @@ function ListView({ demo }: { demo: Demo }) {
   const cleanUpMemory = serverResources(suggestedServers).memory
   // Clean up keeps one flat list; the list groups servers like ServersView.swift.
   const sections = cleaning
-    ? [{ id: 'all', title: '', note: '', servers: demo.running.filter((s) => !s.background) }]
+    ? [
+        {
+          id: 'all',
+          title: '',
+          note: '',
+          titleZh: '',
+          noteZh: '',
+          servers: demo.running.filter((s) => !s.background),
+        },
+      ]
     : GROUPS.map((g) => ({
         ...g,
         servers: demo.running.filter((s) => serverGroup(s) === g.id).sort((a, b) => b.memory - a.memory),
@@ -269,7 +312,7 @@ function ListView({ demo }: { demo: Demo }) {
           title={
             focusedServer
               ? `${focusedServer.name} :${focusedServer.port}`
-              : (focusedApp?.name ?? (cleaning ? 'Clean up' : 'Servers'))
+              : (focusedApp?.name ?? (cleaning ? t('清理', 'Clean up') : t('服务器', 'Servers')))
           }
         />
         <div className={styles.popDisplay}>
@@ -279,12 +322,14 @@ function ListView({ demo }: { demo: Demo }) {
             {focusedMemory !== undefined ? (
               <span className={focusedApp?.id === 'rest' ? styles.t2 : styles.mono}>
                 {focusedApp?.id === 'rest'
-                  ? 'System and smaller apps'
-                  : `${((focusedMemory / SYSTEM_MEMORY) * 100).toFixed(1)}% of RAM${focusedServer ? ` · CPU ${focusedServer.cpu}%` : ''}`}
+                  ? t('系统和较小的应用', 'System and smaller apps')
+                  : `${((focusedMemory / SYSTEM_MEMORY) * 100).toFixed(1)}%${t(' 内存', ' of RAM')}${focusedServer ? ` · CPU ${focusedServer.cpu}%` : ''}`}
               </span>
             ) : cleaning ? (
               <span className={styles.t2}>
-                {chosen.length ? `freed by stopping ${chosen.length}` : 'Pick servers to stop'}
+                {chosen.length
+                  ? t(`停止 ${chosen.length} 个可释放`, `freed by stopping ${chosen.length}`)
+                  : t('选择要停止的服务器', 'Pick servers to stop')}
               </span>
             ) : (
               <button
@@ -293,11 +338,14 @@ function ListView({ demo }: { demo: Demo }) {
                 onClick={() => setCpuAll((v) => !v)}
                 title={
                   cpuAll
-                    ? 'Whole Mac. Click for servers only.'
-                    : 'Dev servers, as a share of the whole Mac. Click for all.'
+                    ? t('整台 Mac。点按只看服务器。', 'Whole Mac. Click for servers only.')
+                    : t(
+                        '开发服务器占整台 Mac 的比例。点按查看全部。',
+                        'Dev servers, as a share of the whole Mac. Click for all.',
+                      )
                 }
               >
-                <span className={styles.t3}>CPU ({cpuAll ? 'all' : 'servers'})</span>
+                <span className={styles.t3}>CPU（{cpuAll ? t('全部', 'all') : t('服务器', 'servers')}）</span>
                 <span className={`${styles.mono} ${styles.t2}`}>{cpuAll ? cpu + 18 : cpu}%</span>
               </button>
             )}
@@ -309,7 +357,10 @@ function ListView({ demo }: { demo: Demo }) {
               key={s.port}
               type="button"
               className={styles.memorySegment}
-              style={{ flexGrow: resources.memoryByPort.get(s.port) ?? 0, color: portColor(s.port) }}
+              style={{
+                flexGrow: resources.memoryByPort.get(s.port) ?? 0,
+                color: portColor(s.port),
+              }}
               data-raised
               data-focused={activePort === s.port}
               data-dim={
@@ -349,15 +400,19 @@ function ListView({ demo }: { demo: Demo }) {
         <div className={styles.memoryLegend}>
           <span>
             <i data-servers />
-            Servers <b>{formatTotal(total)}</b>
+            {t('服务器', 'Servers')} <b>{formatTotal(total)}</b>
           </span>
           <span>
             <i />
-            Other apps <b>{formatTotal(OTHER_MEMORY)}</b>
+            {t('其他应用', 'Other apps')} <b>{formatTotal(OTHER_MEMORY)}</b>
           </span>
           <span>
             <i data-free />
-            Free <b>{formatTotal(SYSTEM_MEMORY - total - OTHER_MEMORY).split(' ')[0]} of 16 GB</b>
+            {t('可用', 'Free')}{' '}
+            <b>
+              {formatTotal(SYSTEM_MEMORY - total - OTHER_MEMORY).split(' ')[0]}
+              {t(' / 16 GB', ' of 16 GB')}
+            </b>
           </span>
         </div>
       </div>
@@ -366,8 +421,10 @@ function ListView({ demo }: { demo: Demo }) {
         {!demo.running.length && (
           <div className={styles.emptyState}>
             <DotGrid size={48} />
-            <span className={styles.t2}>Nothing listening</span>
-            <span className={`${styles.caption} ${styles.t3}`}>Dev servers on ports 3000–65535 show up here.</span>
+            <span className={styles.t2}>{t('没有在监听的服务', 'Nothing listening')}</span>
+            <span className={`${styles.caption} ${styles.t3}`}>
+              {t('端口 3000–65535 上的开发服务会显示在这里。', 'Dev servers on ports 3000–65535 show up here.')}
+            </span>
           </div>
         )}
         {sections.map((section) => (
@@ -375,116 +432,121 @@ function ListView({ demo }: { demo: Demo }) {
             {section.title && (
               <div className={styles.sectionHeader}>
                 <span className={styles.sectionTitle} data-tone={section.id}>
-                  {section.title} · {section.servers.length}
+                  {t(section.titleZh, section.title)} · {section.servers.length}
                 </span>
                 <span className={styles.sectionTotal}>{formatMemory(serverResources(section.servers).memory)}</span>
-                <span className={styles.sectionNote}>{section.note}</span>
+                <span className={styles.sectionNote}>{t(section.noteZh, section.note)}</span>
               </div>
             )}
-        {section.servers.map((s) => (
-          <div
-            key={s.port}
-            role="button"
-            tabIndex={0}
-            className={styles.serverRow}
-            data-interactive
-            data-dim={s.status === 'idle' || (focus !== null && focus !== s.port)}
-            data-focused={focus === s.port}
-            data-cleaning={cleaning}
-            aria-pressed={cleaning ? demo.selected.includes(s.port) : undefined}
-            aria-label={`${cleaning ? 'Select' : 'View'} ${s.background?.name ?? s.name} on port ${s.port}`}
-            onMouseEnter={() => setHoveredRow(s.port)}
-            onMouseLeave={() => setHoveredRow(null)}
-            onClick={() => activate(s.port)}
-            onKeyDown={(e) => {
-              if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
-                e.preventDefault()
-                activate(s.port)
-              }
-            }}
-          >
-            {cleaning && (
-              <span className={styles.checkbox} data-checked={demo.selected.includes(s.port)} aria-hidden>
-                <svg width="10" height="10" viewBox="0 0 10 10">
-                  <path
-                    d="M2 5.2 4.1 7.3 8 2.8"
-                    fill="none"
-                    stroke="#0B0D12"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </span>
-            )}
-            <Colon state={s.status} color={portColor(s.port)} />
-            <span className={styles.rowPort} style={{ color: portColor(s.port) }}>
-              {s.port}
-            </span>
-            <span className={styles.rowMain}>
-              <span className={styles.rowName} title={s.background?.name ?? s.name}>
-                {(s.background?.name ?? s.name).replaceAll('-', ' ')}
-              </span>
-              <span className={styles.rowSub} style={{ color: s.context.tone === 'amber' ? AMBER : '#EBEBF599' }}>
-                {cleaning && s.cleanUp ? REASON_ICONS[s.cleanUp.reason] : <AgentIcon agent={s.context.agent} />}
-                {!cleaning && !s.background && s.status !== 'idle' && s.context.tone !== 'amber' && (
-                  <span className={styles.branchTag} title={s.branch}>
-                    {s.branch.length > 16 ? `${s.branch.slice(0, 7)}…${s.branch.slice(-7)}` : s.branch}
+            {section.servers.map((s) => (
+              <div
+                key={s.port}
+                role="button"
+                tabIndex={0}
+                className={styles.serverRow}
+                data-interactive
+                data-dim={s.status === 'idle' || (focus !== null && focus !== s.port)}
+                data-focused={focus === s.port}
+                data-cleaning={cleaning}
+                aria-pressed={cleaning ? demo.selected.includes(s.port) : undefined}
+                aria-label={`${cleaning ? 'Select' : 'View'} ${s.background?.name ?? s.name} on port ${s.port}`}
+                onMouseEnter={() => setHoveredRow(s.port)}
+                onMouseLeave={() => setHoveredRow(null)}
+                onClick={() => activate(s.port)}
+                onKeyDown={(e) => {
+                  if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault()
+                    activate(s.port)
+                  }
+                }}
+              >
+                {cleaning && (
+                  <span className={styles.checkbox} data-checked={demo.selected.includes(s.port)} aria-hidden>
+                    <svg width="10" height="10" viewBox="0 0 10 10">
+                      <path
+                        d="M2 5.2 4.1 7.3 8 2.8"
+                        fill="none"
+                        stroke="#0B0D12"
+                        strokeWidth="1.6"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      />
+                    </svg>
                   </span>
                 )}
-                <span className={styles.ellipsis}>
-                  {flash === s.port
-                    ? `Opened localhost:${s.port}`
-                    : cleaning && s.cleanUp
-                      ? s.cleanUp.note
-                      : (s.background?.note ?? (s.context.tone === 'amber' || s.status === 'idle' ? s.context.text : s.uptime))}
+                <Colon state={s.status} color={portColor(s.port)} />
+                <span className={styles.rowPort} style={{ color: portColor(s.port) }}>
+                  {s.port}
                 </span>
-              </span>
-            </span>
-            <svg className={styles.rowSpark} width="40" height="18" viewBox="0 0 44 18" aria-hidden>
-              <path
-                d={s.spark}
-                fill="none"
-                stroke={s.status === 'amber' ? AMBER : `rgb(245 245 247 / ${s.status === 'idle' ? 50 : 70}%)`}
-                strokeWidth={s.status === 'amber' ? 1.5 : 1.25}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeDasharray={s.status === 'idle' ? '2 3' : undefined}
-              />
-            </svg>
-            {!cleaning && (
-              <span className={styles.rowActions}>
-                <button
-                  type="button"
-                  className={styles.rowAction}
-                  aria-label={`Open localhost:${s.port}`}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    trigger(s.port)
-                  }}
-                >
-                  <OpenIcon />
-                </button>
-                <button
-                  type="button"
-                  className={styles.rowAction}
-                  aria-label={`Stop ${s.name}`}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    demo.stop([s.port])
-                  }}
-                >
-                  <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden>
-                    <rect x="2.5" y="2.5" width="7" height="7" rx="1.5" fill="rgb(245 245 247 / 80%)" />
-                  </svg>
-                </button>
-              </span>
-            )}
-            <span className={styles.rowMemory} style={{ color: s.status === 'amber' ? AMBER : undefined }}>
-              {formatMemory(s.memory)}
-            </span>
-          </div>
-        ))}
+                <span className={styles.rowMain}>
+                  <span className={styles.rowName} title={s.background?.name ?? s.name}>
+                    {(s.background?.name ?? s.name).replaceAll('-', ' ')}
+                  </span>
+                  <span
+                    className={styles.rowSub}
+                    style={{
+                      color: s.context.tone === 'amber' ? AMBER : '#EBEBF599',
+                    }}
+                  >
+                    {cleaning && s.cleanUp ? REASON_ICONS[s.cleanUp.reason] : <AgentIcon agent={s.context.agent} />}
+                    {!cleaning && !s.background && s.status !== 'idle' && s.context.tone !== 'amber' && (
+                      <span className={styles.branchTag} title={s.branch}>
+                        {s.branch.length > 16 ? `${s.branch.slice(0, 7)}…${s.branch.slice(-7)}` : s.branch}
+                      </span>
+                    )}
+                    <span className={styles.ellipsis}>
+                      {flash === s.port
+                        ? t(`已打开 localhost:${s.port}`, `Opened localhost:${s.port}`)
+                        : cleaning && s.cleanUp
+                          ? t(zhRow(s.cleanUp.note), s.cleanUp.note)
+                          : t(zhRow(rowText(s)), rowText(s))}
+                    </span>
+                  </span>
+                </span>
+                <svg className={styles.rowSpark} width="40" height="18" viewBox="0 0 44 18" aria-hidden>
+                  <path
+                    d={s.spark}
+                    fill="none"
+                    stroke={s.status === 'amber' ? AMBER : `rgb(245 245 247 / ${s.status === 'idle' ? 50 : 70}%)`}
+                    strokeWidth={s.status === 'amber' ? 1.5 : 1.25}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeDasharray={s.status === 'idle' ? '2 3' : undefined}
+                  />
+                </svg>
+                {!cleaning && (
+                  <span className={styles.rowActions}>
+                    <button
+                      type="button"
+                      className={styles.rowAction}
+                      aria-label={`Open localhost:${s.port}`}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        trigger(s.port)
+                      }}
+                    >
+                      <OpenIcon />
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.rowAction}
+                      aria-label={`Stop ${s.name}`}
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        demo.stop([s.port])
+                      }}
+                    >
+                      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden>
+                        <rect x="2.5" y="2.5" width="7" height="7" rx="1.5" fill="rgb(245 245 247 / 80%)" />
+                      </svg>
+                    </button>
+                  </span>
+                )}
+                <span className={styles.rowMemory} style={{ color: s.status === 'amber' ? AMBER : undefined }}>
+                  {formatMemory(s.memory)}
+                </span>
+              </div>
+            ))}
           </Fragment>
         ))}
       </div>
@@ -492,13 +554,13 @@ function ListView({ demo }: { demo: Demo }) {
       {!demo.running.length ? (
         <div className={`${styles.popSection} ${styles.actions}`}>
           <button type="button" className={styles.primaryAction} onClick={demo.restartAll}>
-            Start the demo servers again
+            {t('重新启动演示服务器', 'Start the demo servers again')}
           </button>
         </div>
       ) : cleaning ? (
         <div className={`${styles.popSection} ${styles.actions}`}>
           <button type="button" className={styles.secondaryAction} onClick={() => demo.go({ name: 'list' }, -1)}>
-            Cancel
+            {t('取消', 'Cancel')}
           </button>
           <button
             type="button"
@@ -510,8 +572,11 @@ function ListView({ demo }: { demo: Demo }) {
             }}
           >
             {chosen.length
-              ? `Stop ${chosen.length} ${chosen.length === 1 ? 'server' : 'servers'} · free ${formatMemory(freed)}`
-              : 'Stop servers'}
+              ? t(
+                  `停止 ${chosen.length} 个服务器 · 释放 ${formatMemory(freed)}`,
+                  `Stop ${chosen.length} ${chosen.length === 1 ? 'server' : 'servers'} · free ${formatMemory(freed)}`,
+                )
+              : t('停止服务器', 'Stop servers')}
           </button>
         </div>
       ) : (
@@ -528,14 +593,19 @@ function ListView({ demo }: { demo: Demo }) {
               />
               <path d="M5 10.5v2M7.5 10.5v2" fill="none" stroke="#F5F5F7" strokeWidth="1.1" strokeLinecap="round" />
             </svg>
-            <span className={styles.popTitle}>Clean up</span>
+            <span className={styles.popTitle}>{t('清理', 'Clean up')}</span>
             {cleanUpCount > 0 && (
               <span className={styles.chipCount}>
                 {cleanUpCount} · {formatMemory(cleanUpMemory)}
               </span>
             )}
           </button>
-          <button type="button" aria-label="Settings" className={styles.control} onClick={() => demo.go({ name: 'settings' }, 1)}>
+          <button
+            type="button"
+            aria-label="Settings"
+            className={styles.control}
+            onClick={() => demo.go({ name: 'settings' }, 1)}
+          >
             <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden>
               <path
                 d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"
@@ -555,6 +625,7 @@ function ListView({ demo }: { demo: Demo }) {
 }
 
 function DetailView({ demo, server }: { demo: Demo; server: Server }) {
+  const t = useT()
   const [moreInfo, setMoreInfo] = useState(false)
   const [processesOpen, setProcessesOpen] = useState(false)
   const [restarting, setRestarting] = useState(false)
@@ -701,7 +772,7 @@ function DetailView({ demo, server }: { demo: Demo; server: Server }) {
       <div className={`${styles.popSection} ${styles.chart}`}>
         <div className={styles.chartHead}>
           <span className={styles.chartTitle}>
-            <span className={styles.t2}>Memory</span>
+            <span className={styles.t2}>{t('内存', 'Memory')}</span>
             <span className={styles.mono} style={{ fontWeight: 500 }}>
               {formatMemory(sample?.memory ?? server.memory)}
             </span>
@@ -710,7 +781,15 @@ function DetailView({ demo, server }: { demo: Demo; server: Server }) {
         </div>
         <div className={styles.plot}>
           <span className={styles.axis} style={{ height: 56, position: 'relative' }}>
-            <span style={{ position: 'absolute', top: memory.limit - 7, color: '#FFB224D9' }}>2 GB</span>
+            <span
+              style={{
+                position: 'absolute',
+                top: memory.limit - 7,
+                color: '#FFB224D9',
+              }}
+            >
+              2 GB
+            </span>
             <span style={{ position: 'absolute', bottom: -6 }}>0</span>
           </span>
           <svg
@@ -794,7 +873,7 @@ function DetailView({ demo, server }: { demo: Demo; server: Server }) {
           data-open={processesOpen}
         >
           <span className={styles.popDisplay} style={{ gap: 4 }}>
-            <span className={styles.t2}>Processes</span>
+            <span className={styles.t2}>{t('进程', 'Processes')}</span>
             <span className={styles.processesChevron}>
               <Chevron direction="right" />
             </span>
@@ -814,7 +893,11 @@ function DetailView({ demo, server }: { demo: Demo; server: Server }) {
                     {p.command}
                   </span>
                   <span className={styles.processBar}>
-                    <i style={{ width: `${(p.memory / Math.max(...server.processes.map((p) => p.memory))) * 100}%` }} />
+                    <i
+                      style={{
+                        width: `${(p.memory / Math.max(...server.processes.map((p) => p.memory))) * 100}%`,
+                      }}
+                    />
                   </span>
                   <span className={`${styles.mono} ${styles.t2}`}>{formatMemory(p.memory)}</span>
                 </div>

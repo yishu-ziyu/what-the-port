@@ -8,7 +8,8 @@ import { SectionCopy } from './Copy'
 import { DotMatrix } from './DotMatrix'
 import { DotGrid } from './icons'
 import { Screen } from './Screen'
-import { DOWNLOAD_URL, GET_IT, GITHUB_URL, SECTIONS, TERMINAL } from './sections'
+import { DOWNLOAD_URL, GET_IT, GITHUB_REPO, GITHUB_URL, SECTIONS, TERMINAL, UPSTREAM_URL } from './sections'
+import { type Lang, LangProvider, otherHome, useLang, useT } from './i18n'
 import { TerminalWindow } from './Terminal'
 
 // Scene geometry, in the 2560×1600 space the room photos and laptop were composed in (Paper boards 22–26).
@@ -40,7 +41,7 @@ function camera(vw: number, vh: number) {
 function useGitHubStars() {
   const [stars, setStars] = useState<number | null>(null)
   useEffect(() => {
-    fetch('https://api.github.com/repos/tomjohndesign/what-the-port')
+    fetch(`https://api.github.com/repos/${GITHUB_REPO}`)
       .then((res) => res.json())
       .then((data) => {
         if (typeof data.stargazers_count === 'number') setStars(data.stargazers_count)
@@ -51,11 +52,23 @@ function useGitHubStars() {
 }
 
 function Brand({ dark = false }: { dark?: boolean }) {
+  const t = useT()
+  const lang = useLang()
   return (
-    <a className={styles.brand} data-dark={dark} href="#" onClick={() => window.scrollTo({ top: 0 })}>
-      <DotGrid size={30} state="currentColor" />
-      WhatThePort
-    </a>
+    <div className={styles.brandRow}>
+      <a className={styles.brand} data-dark={dark} href="#" onClick={() => window.scrollTo({ top: 0 })}>
+        <DotGrid size={30} state="currentColor" />
+        {t('清快', 'Portly')}
+      </a>
+      <a
+        className={styles.langSwitch}
+        data-dark={dark}
+        href={otherHome(lang)}
+        hrefLang={lang === 'zh' ? 'en' : 'zh-CN'}
+      >
+        {t('EN', '中文')}
+      </a>
+    </div>
   )
 }
 
@@ -152,7 +165,10 @@ function DeskStage({ stars }: { stars: number | null }) {
                 roomRefs.current[index] = el
               }}
               className={styles.room}
-              style={{ backgroundImage: `url(/scenes/${section.scene}.jpg)`, opacity: index === 0 ? 1 : 0 }}
+              style={{
+                backgroundImage: `url(/scenes/${section.scene}.jpg)`,
+                opacity: index === 0 ? 1 : 0,
+              }}
             />
           ))}
           <div className={styles.contactShadow} />
@@ -207,7 +223,9 @@ function StackedPage({ stars }: { stars: number | null }) {
           <div
             ref={index === 0 ? cardRef : undefined}
             className={styles.peek}
-            style={{ backgroundImage: `linear-gradient(#05080c33, #05080c33), url(/wallpapers/${section.scene}.jpg)` }}
+            style={{
+              backgroundImage: `linear-gradient(#05080c33, #05080c33), url(/wallpapers/${section.scene}.jpg)`,
+            }}
           >
             {index === GET_IT ? (
               <DotMatrix size={160} />
@@ -227,6 +245,8 @@ function StackedPage({ stars }: { stars: number | null }) {
 
 // Slides up over the page once you reach the bottom, without adding any height.
 function Footer() {
+  const t = useT()
+  const lang = useLang()
   const [visible, setVisible] = useState(false)
 
   useEffect(() => {
@@ -248,27 +268,44 @@ function Footer() {
       <div className={styles.footerInner}>
         <span className={styles.footerBrand}>
           <DotGrid size={22} />
-          WhatThePort
+          {t('清快', 'Portly')}
         </span>
-        <span className={styles.footerMeta}>Free and open source · Made by Tomjohn</span>
-        <nav className={styles.footerLinks} aria-label="Footer">
-          <a href={DOWNLOAD_URL} download onClick={() => track('Download', { location: 'footer' })}>
-            Download <span aria-hidden="true">↗</span>
+        <span className={styles.footerMeta}>
+          {t('免费开源 · 基于 ', 'Free and open source · Based on ')}
+          <a href={UPSTREAM_URL} target="_blank" rel="noopener noreferrer">
+            WhatThePort
           </a>
-          <a href="/guides">Guides</a>
+          {t('（Tom John，MIT 许可）', ' by Tom John (MIT)')}
+        </span>
+        <nav className={styles.footerLinks} aria-label="Footer">
+          <a
+            href={DOWNLOAD_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => track('Download', { location: 'footer' })}
+          >
+            {t('下载', 'Download')} <span aria-hidden="true">↗</span>
+          </a>
+          <a href="/guides">{t('指南（英文）', 'Guides')}</a>
           <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
             GitHub <span aria-hidden="true">↗</span>
           </a>
-          <a href="https://tomjohn.design" target="_blank" rel="noopener noreferrer">
-            tomjohn.design <span aria-hidden="true">↗</span>
-          </a>
+          <a href={otherHome(lang)}>{t('English', '中文')}</a>
         </nav>
       </div>
     </footer>
   )
 }
 
-export default function Landing() {
+export default function Landing({ lang = 'zh' }: { lang?: Lang }) {
+  return (
+    <LangProvider lang={lang}>
+      <LandingBody />
+    </LangProvider>
+  )
+}
+
+function LandingBody() {
   const stars = useGitHubStars()
   return (
     <main className={styles.landing}>

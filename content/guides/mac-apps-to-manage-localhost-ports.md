@@ -9,7 +9,7 @@ keywords: localhost manager mac, port monitor mac, dev server manager mac, kill 
 
 Every developer on a Mac eventually needs to answer “what’s running on this port?” and “how do I stop it?”. There are a lot of tools for it now. They fall into four groups, and the right one depends on how many servers you run and who starts them.
 
-We make [WhatThePort](/), one of the menu bar apps below, so weigh our opinion accordingly. We’ve tried to describe the others the way they describe themselves.
+We make [Portly](/), one of the menu bar apps below, so weigh our opinion accordingly. We’ve tried to describe the others the way they describe themselves.
 
 ## 1. Built-in commands
 
@@ -53,9 +53,9 @@ These stay running and show your servers all the time, so you notice a stray ser
 - [**Portman**](https://github.com/iannuttall/portman): “Find and kill zombie dev servers.” Open source.
 - [**Portie**](https://portie.dev) and [**PortBar**](https://getportbar.com): see what’s using a port and stop it.
 
-### Where WhatThePort fits
+### Where Portly fits
 
-[WhatThePort](/) is a free, open-source (MIT) menu bar app written in Swift. Like the others, it lists every dev server with its port, project, uptime, memory and CPU. It’s built around what matters once coding agents are starting servers for you:
+[Portly](/) is a free, open-source (MIT) menu bar app written in Swift. Like the others, it lists every dev server with its port, project, uptime, memory and CPU. It’s built around what matters once coding agents are starting servers for you:
 
 - **Agent sessions.** Each server links to the Claude Code, Codex or Conductor session that started it, so you can resume the conversation or find the workspace.
 - **Branches and worktrees.** Each server shows its git branch, and servers whose worktree has been deleted are flagged.
@@ -73,7 +73,7 @@ It needs an Apple Silicon Mac on macOS 14 or later.
 | want to free a port in a script | `kill-port` |
 | already live in Raycast | Port Manager |
 | want every open file and socket, not just dev servers | Sloth |
-| run several projects, worktrees or coding agents at once | a menu bar app such as [WhatThePort](/) |
+| run several projects, worktrees or coding agents at once | a menu bar app such as [Portly](/) |
 | keep mixing up which app is on which port | Portless, alongside any of the above |
 
-[Download WhatThePort](/WhatThePort.dmg) or [try the interactive demo](/).
+[Download Portly](/Portly.dmg) or [try the interactive demo](/).

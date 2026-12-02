@@ -116,10 +116,10 @@ The error is a symptom. The cause is that dev servers are invisible once their t
 - **Close servers from where you started them.** `Ctrl+C` in the terminal lets the tool shut down its whole process tree.
 - **Give each project its own port.** Put it in the dev script, such as `next dev -p 3100` in one project’s `package.json` and `vite --port 3200` in another’s, so two projects never fight over 3000.
 - **Make port conflicts loud.** Vite’s `--strictPort` exits instead of quietly moving to 5174. See [why Vite jumps to 5174 and Next.js to 3001](/guides/vite-port-5174-nextjs-port-3001).
-- **Keep every server in view.** That’s what [WhatThePort](/) does.
+- **Keep every server in view.** That’s what [Portly](/) does.
 
-## With WhatThePort
+## With Portly
 
-WhatThePort lives in your Mac’s menu bar and lists every dev server that’s running, by port, project name and git branch, with memory and CPU for its own process tree. Press ⌥⌘P, find `:3000`, and you can see it’s `marketing-site` on `main`, up for two days. Hover the row and click stop: WhatThePort sends `SIGTERM` to every process in the tree, then `SIGKILL` if anything is still running a few seconds later.
+Portly lives in your Mac’s menu bar and lists every dev server that’s running, by port, project name and git branch, with memory and CPU for its own process tree. Press ⌥⌘P, find `:3000`, and you can see it’s `marketing-site` on `main`, up for two days. Hover the row and click stop: Portly sends `SIGTERM` to every process in the tree, then `SIGKILL` if anything is still running a few seconds later.
 
-It’s free and open source. [Download WhatThePort](/WhatThePort.dmg) for Apple Silicon Macs on macOS 14 or later.
+It’s free and open source. [Download Portly](/Portly.dmg) for Apple Silicon Macs on macOS 14 or later.

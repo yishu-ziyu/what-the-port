@@ -11,11 +11,11 @@ export function softwareApplication() {
     '@type': 'SoftwareApplication',
     '@id': `${SITE_URL}/#app`,
     name: SITE_NAME,
-    alternateName: ['What The Port', 'wtp'],
+    alternateName: ['Portly', '清快', 'wtp'],
     description: SITE_DESCRIPTION,
     url: SITE_URL,
-    downloadUrl: `${SITE_URL}/WhatThePort.dmg`,
-    installUrl: `${SITE_URL}/WhatThePort.dmg`,
+    downloadUrl: `${GITHUB_URL}/releases/latest`,
+    installUrl: `${GITHUB_URL}/releases/latest`,
     image: `${SITE_URL}/og-image.png`,
     screenshot: `${SITE_URL}/screenshot.png`,
     softwareVersion: appVersion(),
@@ -70,7 +70,11 @@ export function article(guide: Guide) {
       publisher: author,
       about: { '@id': `${SITE_URL}/#app` },
       isPartOf: { '@id': `${SITE_URL}/#website` },
-      encoding: { '@type': 'MediaObject', encodingFormat: 'text/markdown', contentUrl: `${url}.md` },
+      encoding: {
+        '@type': 'MediaObject',
+        encodingFormat: 'text/markdown',
+        contentUrl: `${url}.md`,
+      },
     },
     breadcrumbs([
       ['Guides', `${SITE_URL}/guides`],
@@ -83,7 +87,7 @@ export function breadcrumbs(items: [string, string][]) {
   return {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
-    itemListElement: [['WhatThePort', SITE_URL], ...items].map(([name, item], index) => ({
+    itemListElement: [[SITE_NAME, SITE_URL], ...items].map(([name, item], index) => ({
       '@type': 'ListItem',
       position: index + 1,
       name,

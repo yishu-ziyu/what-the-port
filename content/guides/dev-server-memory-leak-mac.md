@@ -65,8 +65,8 @@ This stops every process named `node` that you own: every dev server, but also a
 
 ## Get told before your fans do
 
-[WhatThePort](/) is a free menu bar app that tracks the memory and CPU of every dev server on your Mac, summed across its own process tree, with ten minutes of history per server. When a server passes 2 GB, or grows more than 500 MB in ten minutes, its memory reading and the menu bar icon turn amber and you get one notification with **Details**, **Stop** and **Snooze**. The thresholds are adjustable in Settings. Sibling servers under a shared monorepo runner are measured separately. If one process listens on several ports, its usage appears in each corresponding row but is counted only once in the total. The readings use macOS physical footprint, so they can differ from the RSS figures printed by `ps`.
+[Portly](/) is a free menu bar app that tracks the memory and CPU of every dev server on your Mac, summed across its own process tree, with ten minutes of history per server. When a server passes 2 GB, or grows more than 500 MB in ten minutes, its memory reading and the menu bar icon turn amber and you get one notification with **Details**, **Stop** and **Snooze**. The thresholds are adjustable in Settings. Sibling servers under a shared monorepo runner are measured separately. If one process listens on several ports, its usage appears in each corresponding row but is counted only once in the total. The readings use macOS physical footprint, so they can differ from the RSS figures printed by `ps`.
 
 The popover also shows a whole-Mac memory bar split into dev servers, other apps and free memory, so you can see at a glance how much of your RAM your servers are using.
 
-[Download WhatThePort](/WhatThePort.dmg) for Apple Silicon Macs on macOS 14 or later.
+[Download Portly](/Portly.dmg) for Apple Silicon Macs on macOS 14 or later.
