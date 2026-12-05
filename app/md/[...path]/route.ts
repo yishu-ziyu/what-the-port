@@ -10,8 +10,9 @@ export function generateStaticParams() {
   return Array.from(markdownDocs().keys()).map((key) => ({ path: key.split('/') }))
 }
 
-export function GET(_request: Request, { params }: { params: { path: string[] } }) {
-  const doc = markdownDocs().get(params.path.join('/'))
+export async function GET(_request: Request, { params }: { params: Promise<{ path: string[] }> }) {
+  const { path } = await params
+  const doc = markdownDocs().get(path.join('/'))
   if (!doc) notFound()
   return markdownResponse(doc.markdown + '\n', doc.canonical)
 }
