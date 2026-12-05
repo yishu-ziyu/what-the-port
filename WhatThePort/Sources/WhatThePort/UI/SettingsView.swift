@@ -70,11 +70,13 @@ private struct GeneralPane: View {
     @AppStorage(Preferences.terminal) private var terminal = "com.apple.Terminal"
     @AppStorage(Preferences.hotkey) private var hotkey = true
     @AppStorage(Preferences.screenshotHotkey) private var screenshotHotkey = false
+    @AppStorage(Preferences.screenshotOCRHotkey) private var screenshotOCRHotkey = false
     @AppStorage(Preferences.scanInterval) private var scanInterval = 2.0
     @AppStorage(Preferences.shareUsage) private var shareUsage = true
     @ObservedObject private var aiUsage = AIUsageFeature.shared
     @State private var launchAtLogin = SMAppService.mainApp.status == .enabled
     @State private var screenshotShortcutError = false
+    @State private var screenshotOCRShortcutError = false
 
     var body: some View {
         Form {
@@ -130,6 +132,17 @@ private struct GeneralPane: View {
                     Text(L10n.text("Couldn’t enable ⌘X. Another app may be using it."))
                         .font(Theme.caption).foregroundStyle(.red)
                 }
+                Toggle(isOn: $screenshotOCRHotkey) {
+                    SettingLabel(L10n.text("Copy text from screen with ⌥X"), caption: L10n.text("Extracts text with MiniMax-M3; press Esc to cancel"))
+                }
+                .onChange(of: screenshotOCRHotkey) { _, enabled in
+                    let registered = HotKey.shared.setScreenshotOCREnabled(enabled)
+                    screenshotOCRShortcutError = enabled && !registered
+                }
+                if screenshotOCRShortcutError {
+                    Text(L10n.text("Couldn’t enable ⌥X. Another app may be using it."))
+                        .font(Theme.caption).foregroundStyle(.red)
+                }
             }
             Section(L10n.text("Live captions")) {
                 HStack {
@@ -161,7 +174,10 @@ private struct GeneralPane: View {
                     .foregroundStyle(.secondary)
             }
         }
-        .onAppear { screenshotShortcutError = screenshotHotkey && !HotKey.shared.isScreenshotRegistered }
+        .onAppear {
+            screenshotShortcutError = screenshotHotkey && !HotKey.shared.isScreenshotRegistered
+            screenshotOCRShortcutError = screenshotOCRHotkey && !HotKey.shared.isScreenshotOCRRegistered
+        }
     }
 }
 

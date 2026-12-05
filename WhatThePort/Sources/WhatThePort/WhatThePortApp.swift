@@ -55,6 +55,7 @@ struct WhatThePortApp: App {
         AlertCenter.shared.announceTUI()
         HotKey.shared.setEnabled(UserDefaults.standard.bool(forKey: Preferences.hotkey))
         HotKey.shared.setScreenshotEnabled(UserDefaults.standard.bool(forKey: Preferences.screenshotHotkey))
+        HotKey.shared.setScreenshotOCREnabled(UserDefaults.standard.bool(forKey: Preferences.screenshotOCRHotkey))
         monitor.start()
         Usage.start()
     }
@@ -85,7 +86,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @MainActor static var openSettings: (() -> Void)?
 
     @MainActor
-    func applicationWillTerminate(_ notification: Notification) { LiveCaptions.shared.stop() }
+    func applicationWillTerminate(_ notification: Notification) {
+        LiveCaptions.shared.stop()
+        ScreenshotOCRCoordinator.shared.cancel()
+    }
 
     /// Opening the app again (from Finder, Spotlight or Launchpad) opens the
     /// popover, or Settings when the menu bar is hiding the icon, so people

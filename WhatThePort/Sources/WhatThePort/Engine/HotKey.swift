@@ -9,10 +9,13 @@ final class HotKey {
     private let signature = OSType(0x5754_5050) // "WTPP"
     private var popoverRef: EventHotKeyRef?
     private var screenshotRef: EventHotKeyRef?
+    private var screenshotOCRRef: EventHotKeyRef?
     private var handlerRef: EventHandlerRef?
     private var screenshotProcess: Process?
 
     var isScreenshotRegistered: Bool { screenshotRef != nil }
+    var isScreenshotOCRRegistered: Bool { screenshotOCRRef != nil }
+    var isCapturing: Bool { screenshotProcess != nil || ScreenshotOCRCoordinator.shared.isBusy }
 
     func setEnabled(_ enabled: Bool) {
         if enabled {
@@ -39,6 +42,21 @@ final class HotKey {
             removeHandlerIfUnused()
         }
         return !enabled || screenshotRef != nil
+    }
+
+    @discardableResult
+    func setScreenshotOCREnabled(_ enabled: Bool) -> Bool {
+        if enabled {
+            if screenshotOCRRef == nil {
+                screenshotOCRRef = register(key: UInt32(kVK_ANSI_X), modifiers: UInt32(optionKey), id: 3,
+                                            options: OptionBits(kEventHotKeyExclusive))
+            }
+        } else {
+            if let screenshotOCRRef { UnregisterEventHotKey(screenshotOCRRef) }
+            screenshotOCRRef = nil
+            removeHandlerIfUnused()
+        }
+        return !enabled || screenshotOCRRef != nil
     }
 
     private func register(key: UInt32, modifiers: UInt32, id: UInt32, options: OptionBits = 0) -> EventHotKeyRef? {
@@ -69,6 +87,8 @@ final class HotKey {
                     StatusItemOpener.open()
                 case 2:
                     HotKey.shared.captureSelection()
+                case 3:
+                    HotKey.shared.captureSelectionToText()
                 default:
                     break
                 }
@@ -79,13 +99,13 @@ final class HotKey {
     }
 
     private func removeHandlerIfUnused() {
-        guard popoverRef == nil, screenshotRef == nil, let handlerRef else { return }
+        guard popoverRef == nil, screenshotRef == nil, screenshotOCRRef == nil, let handlerRef else { return }
         RemoveEventHandler(handlerRef)
         self.handlerRef = nil
     }
 
     private func captureSelection() {
-        guard screenshotProcess == nil else { return }
+        guard !isCapturing else { return }
         let process = Process()
         process.executableURL = URL(fileURLWithPath: "/usr/sbin/screencapture")
         process.arguments = ["-d", "-i", "-s", "-c"]
@@ -103,5 +123,10 @@ final class HotKey {
             NSApp.activate(ignoringOtherApps: true)
             alert.runModal()
         }
+    }
+
+    private func captureSelectionToText() {
+        guard !isCapturing else { return }
+        ScreenshotOCRCoordinator.shared.startCaptureAndRecognize()
     }
 }

@@ -502,3 +502,16 @@
 "Based on" = "基于";
 "Credits" = "致谢";
 "Portly is an independent fork of Portly by Tom John, released under the MIT license." = "清快是 Tom John 的 WhatThePort 的独立派生版本，以 MIT 许可发布。";
+
+/* Screenshot OCR */
+"Copy text from screen with ⌥X" = "按 ⌥X 选区截图识别文字";
+"Extracts text with MiniMax-M3; press Esc to cancel" = "用 MiniMax-M3 提取选区文字并复制；按 Esc 取消";
+"Couldn’t enable ⌥X. Another app may be using it." = "无法启用 ⌥X；可能已被其他应用占用。";
+"Recognizing text…" = "正在识别文字…";
+"Text copied" = "已复制文字";
+"No text found in selection." = "未在选区中识别到文字。";
+"Configure MINIMAX_API_KEY in ~/.config/ai-providers/env.local." = "请在 ~/.config/ai-providers/env.local 中配置 MINIMAX_API_KEY。";
+"MiniMax base URL is invalid." = "MiniMax 接口地址无效。";
+"MiniMax request failed (HTTP %d)." = "MiniMax 请求失败（HTTP %d）。";
+"MiniMax returned an unexpected response." = "MiniMax 返回的数据格式异常。";
+"Couldn’t recognize text." = "文字识别失败。";
