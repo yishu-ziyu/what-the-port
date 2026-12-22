@@ -94,7 +94,7 @@ enum TerminalCommand {
         let headers = ["PORT", "NAME", "BRANCH", "MEMORY", "CPU", "UP", "SESSION"]
         let rows: [[String]] = servers.map { server in
             [
-                ":\(server.port)",
+                server.extraPorts.isEmpty ? ":\(server.port)" : ":\(server.port) +\(server.extraPorts.count)",
                 server.project.name,
                 server.project.branch ?? "",
                 Format.bytesString(server.memory),
@@ -138,6 +138,7 @@ enum TerminalCommand {
         let objects: [[String: Any]] = servers.map { server in
             var object: [String: Any] = [
                 "port": server.port,
+                "ports": server.ports,
                 "url": server.url.absoluteString,
                 "pid": Int(server.pid),
                 "name": server.project.name,

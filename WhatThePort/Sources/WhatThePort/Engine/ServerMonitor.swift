@@ -188,7 +188,7 @@ final class ServerMonitor: ObservableObject {
         menuBar.update(count: servers.count, needsAttention: needsAttention)
     }
 
-    func server(port: Int) -> Server? { servers.first { $0.port == port } }
+    func server(port: Int) -> Server? { servers.first { $0.ports.contains(port) } }
 
     func colorIndex(for port: Int) -> Int { portColorIndices[port] ?? 0 }
 
@@ -251,7 +251,7 @@ final class ServerMonitor: ObservableObject {
         }
     }
 
-    private func key(for server: Server) -> String { "\(server.port)-\(server.rootPid)" }
+    private func key(for server: Server) -> String { "\(server.rootPid)-\(server.startedAt?.timeIntervalSince1970 ?? 0)" }
 
     // MARK: - Actions
 

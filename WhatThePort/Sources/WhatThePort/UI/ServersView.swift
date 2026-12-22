@@ -84,7 +84,10 @@ struct ServersView: View {
     @ViewBuilder private var summaryTitle: some View {
         switch focus {
         case .server(let port):
-            PageHeader(title: monitor.server(port: port).map { "\($0.project.name) :\(String($0.port))" } ?? L10n.text("Servers"))
+            PageHeader(title: monitor.server(port: port).map { server in
+                let ports = server.extraPorts.isEmpty ? ":\(server.port)" : ":\(server.port) +\(server.extraPorts.count)"
+                return "\(server.project.name) \(ports)"
+            } ?? L10n.text("Servers"))
         case .app(let id):
             let app = monitor.otherApps.first { $0.id == id }
             HStack(spacing: 6) {
@@ -374,7 +377,7 @@ struct ServerRow: View {
                     .transition(.move(edge: .leading).combined(with: .opacity))
             }
 
-            PortLabel(port: server.port, status: status, color: Theme.portColor(at: monitor.colorIndex(for: server.port)))
+            PortLabel(port: server.port, extraPorts: server.extraPorts, status: status, color: Theme.portColor(at: monitor.colorIndex(for: server.port)))
                 .frame(width: 58, alignment: .leading)
 
             VStack(alignment: .leading, spacing: 2) {
@@ -401,7 +404,8 @@ struct ServerRow: View {
             Group {
                 if isHovered && cleaning == nil {
                     HStack(spacing: 2) {
-                        IconButton(systemName: "arrow.up.right", size: 22, help: L10n.text("Open in browser")) {
+                        IconButton(systemName: "arrow.up.right", size: 22,
+                                   help: server.extraPorts.isEmpty ? L10n.text("Open in browser") : L10n.format("Open localhost:%@", String(server.port))) {
                             Usage.record(.openBrowser)
                             NSWorkspace.shared.open(server.url)
                         }
@@ -667,7 +671,7 @@ struct MemoryShareBar: View {
                 if selection == nil { focus = nil }
                 activate(server)
             }
-            .help("\(server.project.name) :\(String(server.port)) · \(Format.bytesString(server.memory))")
+            .help("\(server.project.name) \(server.portsLabel) · \(Format.bytesString(server.memory))")
     }
 
     /// Other apps sit on the thin baseline; hovering one lifts and brightens it.

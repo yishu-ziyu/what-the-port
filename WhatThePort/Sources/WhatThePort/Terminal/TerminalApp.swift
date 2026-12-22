@@ -730,7 +730,13 @@ final class TerminalApp {
         first += portLabel(server.port, status: status, style: portStyle)
         let indent = 7 - (1 + String(server.port).count)
         first.append(Span(String(repeating: " ", count: max(indent, 1))))
-        second.append(Span("       "))
+        if server.extraPorts.isEmpty {
+            second.append(Span("       "))
+        } else {
+            let badge = "+\(server.extraPorts.count)"
+            let pad = max(6 - badge.count, 1)
+            second += [Span(" "), Span(badge, palette.text3), Span(String(repeating: " ", count: pad))]
+        }
 
         let name = (server.project.branch ?? server.project.name).replacingOccurrences(of: "-", with: " ")
         first.append(Span(name, palette.text1.bold()))
@@ -856,6 +862,9 @@ final class TerminalApp {
         // Info: the essentials, then the rest behind "N more".
         let github = monitor.github.result(for: server)
         var primary: [Line] = []
+        if !server.extraPorts.isEmpty {
+            primary.append(row("Ports", [Span(server.portsLabel, palette.text1)]))
+        }
         if let agent = server.agent {
             primary.append(row("Session", [Span(agentGlyph(agent.kind) + " ", palette.text1), Span(agent.title ?? agent.kind.rawValue, palette.text1), Span(" ↗", palette.text2)]))
         }

@@ -89,6 +89,7 @@
 "Copy URL" = "Copy URL";
 "Copy a screenshot with ⌘X" = "Copy a screenshot with ⌘X";
 "Copy command" = "Copy command";
+"Copy localhost:%@" = "Copy localhost:%@";
 "Copy session ID" = "Copy session ID";
 "Couldn’t add the login item. Try again or check System Settings." = "Couldn’t add the login item. Try again or check System Settings.";
 "Couldn’t enable ⌘X. Another app may be using it." = "Couldn’t enable ⌘X. Another app may be using it.";
@@ -177,6 +178,7 @@
 "Over %@ GB" = "Over %@ GB";
 "Pick servers to stop" = "Pick servers to stop";
 "Ports" = "Ports";
+"Ports: %@" = "Ports: %@";
 "Ports & processes" = "Ports & processes";
 "Preview" = "Preview";
 "Preview build failed · %@" = "Preview build failed · %@";

@@ -45,7 +45,7 @@ struct ServerDetailView: View {
         VStack(alignment: .leading, spacing: 10) {
             PageHeader(title: server.project.name, back: back)
             HStack {
-                PortLabel(port: server.port, status: status, color: Theme.portColor(at: monitor.colorIndex(for: server.port)), large: true)
+                PortLabel(port: server.port, extraPorts: server.extraPorts, status: status, color: Theme.portColor(at: monitor.colorIndex(for: server.port)), large: true)
                 Spacer()
                 HStack(spacing: 10) {
                     if let uptime = server.uptime {
@@ -107,15 +107,30 @@ struct ServerDetailView: View {
         .padding(.vertical, 6)
     }
 
+    private var showsFolderInPrimary: Bool {
+        let beforeFolder = (server.extraPorts.isEmpty ? 0 : 1)
+            + (server.agent != nil ? 1 : 0)
+            + (server.project.branch != nil ? 1 : 0)
+        return beforeFolder < 2
+    }
+
     private var primaryRows: [InfoRow] {
         var rows: [InfoRow] = []
+        if !server.extraPorts.isEmpty {
+            rows.append(InfoRow(label: L10n.text("Ports"), tooltip: server.portsLabel) {
+                PortPills(ports: server.ports, primary: server.port) { port in
+                    Usage.record(.openBrowser)
+                    NSWorkspace.shared.open(server.url(for: port))
+                }
+            })
+        }
         if let agent = server.agent {
             rows.append(InfoRow(label: L10n.text("Session"), tooltip: agent.title) { SessionValue(session: agent, server: server) })
         }
         if let branch = server.project.branch {
             rows.append(InfoRow(label: L10n.text("Branch"), tooltip: branch) { Text(branch).font(Theme.body).foregroundStyle(Theme.text1) })
         }
-        if rows.count < 2, let folder = folderText {
+        if showsFolderInPrimary, let folder = folderText {
             rows.append(InfoRow(label: L10n.text("Folder"), tooltip: server.cwd) { Text(folder).font(Theme.mono).foregroundStyle(Theme.text2) })
         }
         return rows
@@ -126,7 +141,7 @@ struct ServerDetailView: View {
         if let workspace = server.conductorWorkspace {
             rows.append(InfoRow(label: L10n.text("Workspace"), tooltip: "Conductor · \(workspace)") { Text("Conductor · \(workspace)").font(Theme.body).foregroundStyle(Theme.text2) })
         }
-        if server.agent != nil || server.project.branch != nil, let folder = folderText {
+        if !showsFolderInPrimary, let folder = folderText {
             rows.append(InfoRow(label: L10n.text("Folder"), tooltip: server.cwd) { Text(folder).font(Theme.mono).foregroundStyle(Theme.text2) })
         }
         if let framework = server.project.framework {
@@ -293,7 +308,22 @@ struct ServerDetailView: View {
             }
 
             Menu {
-                Button(L10n.text("Copy URL")) { copy(server.url.absoluteString) }
+                if server.extraPorts.isEmpty {
+                    Button(L10n.text("Copy URL")) { copy(server.url.absoluteString) }
+                } else {
+                    ForEach(server.extraPorts, id: \.self) { port in
+                        Button(L10n.format("Open localhost:%@", String(port))) {
+                            Usage.record(.openBrowser)
+                            NSWorkspace.shared.open(server.url(for: port))
+                        }
+                    }
+                    Divider()
+                    ForEach(server.ports, id: \.self) { port in
+                        Button(L10n.format("Copy localhost:%@", String(port))) {
+                            copy(server.url(for: port).absoluteString)
+                        }
+                    }
+                }
                 if let command = server.command { Button(L10n.text("Copy command")) { copy(command) } }
                 Divider()
                 if let root = server.project.root ?? server.cwd, server.cwdExists {
@@ -325,6 +355,52 @@ struct ServerDetailView: View {
 }
 
 // MARK: - Info rows
+
+private struct PortPills: View {
+    let ports: [Int]
+    let primary: Int
+    let open: (Int) -> Void
+
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 6) {
+                ForEach(ports, id: \.self) { port in
+                    PortPillButton(port: port, isPrimary: port == primary) { open(port) }
+                }
+            }
+        }
+    }
+}
+
+private struct PortPillButton: View {
+    let port: Int
+    let isPrimary: Bool
+    let action: () -> Void
+    @State private var isHovered = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 3) {
+                Text(":\(String(port))")
+                    .font(Theme.monoCaption)
+                    .foregroundStyle(isPrimary || isHovered ? Theme.text1 : Theme.text2)
+                Image(systemName: "arrow.up.right")
+                    .font(.system(size: 8.5, weight: .semibold))
+                    .foregroundStyle(isHovered ? Theme.text1 : Theme.text3)
+            }
+            .padding(.horizontal, 6)
+            .padding(.vertical, 3)
+            .background(
+                RoundedRectangle(cornerRadius: 5, style: .continuous)
+                    .fill(isHovered ? Theme.text1.opacity(0.12) : Theme.fill)
+            )
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovered = $0 }
+        .help(L10n.format("Open localhost:%@", String(port)))
+    }
+}
 
 struct InfoRow: View {
     let label: String

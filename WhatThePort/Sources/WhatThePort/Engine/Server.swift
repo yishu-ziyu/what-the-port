@@ -28,9 +28,11 @@ enum CleanUpReason: Equatable {
     case leaking(UInt64)
 }
 
-/// A listening port and everything we know about the process tree behind it.
+/// A listening server (one process tree) and all ports it holds.
 struct Server: Identifiable {
     let port: Int
+    /// All listening ports owned by this server, sorted ascending (`ports[0] == port`).
+    let ports: [Int]
     let pid: pid_t
     let rootPid: pid_t
     let processName: String
@@ -59,7 +61,13 @@ struct Server: Identifiable {
     var brewService: String?
 
     var id: Int { port }
-    var url: URL { URL(string: "http://localhost:\(port)")! }
+    var url: URL { url(for: port) }
+    var extraPorts: [Int] { Array(ports.dropFirst()) }
+    var portsLabel: String { ports.map { ":\($0)" }.joined(separator: " · ") }
+
+    func url(for port: Int) -> URL {
+        URL(string: "http://localhost:\(port)")!
+    }
 
     var uptime: TimeInterval? { startedAt.map { Date().timeIntervalSince($0) } }
     var idleFor: TimeInterval { Date().timeIntervalSince(lastActive) }

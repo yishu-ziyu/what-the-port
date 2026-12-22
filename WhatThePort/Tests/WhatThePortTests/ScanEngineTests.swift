@@ -49,18 +49,20 @@ struct ScanEngineTests {
         fixture.listen(20, port: 3001)
         fixture.listen(30, port: 8000)
         let rows = fixture.scan()
-        #expect(rows.map(\.memory) == [230, 230, 500])
-        #expect(rows.map(\.rootPid) == [20, 20, 30])
+        #expect(rows.map(\.port) == [3000, 8000])
+        #expect(rows.map(\.ports) == [[3000, 3001], [8000]])
+        #expect(rows.map(\.memory) == [230, 500])
+        #expect(rows.map(\.rootPid) == [20, 30])
         #expect(Set(rows[0].processStarts.keys) == [20, 21])
-        #expect(Set(rows[2].processStarts.keys) == [30])
+        #expect(Set(rows[1].processStarts.keys) == [30])
         #expect(fixture.reads == [20: 1, 21: 1, 30: 1])
         let resources = ServerResources(rows)
         #expect(resources.memory == 730)
-        #expect(resources.memoryByPort == [3000: 115, 3001: 115, 8000: 500])
-        #expect(ServerResources(Array(rows.prefix(2))).memory == 230)
+        #expect(resources.memoryByPort == [3000: 230, 8000: 500])
+        #expect(ServerResources(Array(rows.prefix(1))).memory == 230)
     }
 
-    @Test func cpuIsSampledOnceAndSharedByEveryPort() {
+    @Test func cpuIsSampledOnceAndMergedAcrossPorts() {
         let fixture = Fixture()
         fixture.process(20)
         fixture.listen(20, port: 3000)
@@ -68,10 +70,39 @@ struct ScanEngineTests {
         _ = fixture.scan()
         fixture.usages[20] = ProcUsage(footprint: 100, cpuNanoseconds: 500_000_000)
         let rows = fixture.scan(after: 1)
-        #expect(rows.map(\.cpu) == [50, 50])
-        #expect(rows.map { $0.history.last!.cpu } == [50, 50])
+        #expect(rows.count == 1)
+        #expect(rows[0].ports == [3000, 3001])
+        #expect(rows[0].cpu == 50)
+        #expect(rows[0].history.last!.cpu == 50)
         #expect(ServerResources(rows).cpu == 50)
         #expect(fixture.reads[20] == 2)
+    }
+
+    @Test func multiPortProcessMergesInSortedOrderAndKeepsHistory() {
+        let fixture = Fixture()
+        fixture.config.maxPort = 20000
+        fixture.process(20, memory: 95 * 1_048_576)
+        // Deliberately register the higher port first (as lsof/libproc fd order can).
+        fixture.listen(20, port: 17692)
+        fixture.listen(20, port: 7678)
+        fixture.sockets.inboundConnections[7678] = 2
+        fixture.sockets.inboundConnections[17692] = 1
+        let first = fixture.scan()
+        #expect(first.count == 1)
+        #expect(first[0].port == 7678)
+        #expect(first[0].ports == [7678, 17692])
+        #expect(first[0].extraPorts == [17692])
+        #expect(first[0].connections == 3)
+        #expect(first[0].history.count == 1)
+
+        // Closing the secondary port keeps the same process history continuous.
+        fixture.sockets.listening.removeAll { $0.port == 17692 }
+        fixture.sockets.listenerPidsByPort[17692] = nil
+        let second = fixture.scan(after: 2)
+        #expect(second.count == 1)
+        #expect(second[0].port == 7678)
+        #expect(second[0].ports == [7678])
+        #expect(second[0].history.count == 2)
     }
 
     @Test func growthInOneServerDoesNotFlagItsSiblings() {

@@ -29,16 +29,52 @@ struct ColonStatus: View {
 
 struct PortLabel: View {
     let port: Int
+    var extraPorts: [Int] = []
     let status: ServerStatus
     let color: Color
     var large = false
 
+    private var tooltip: String {
+        guard !extraPorts.isEmpty else { return "" }
+        let list = ([port] + extraPorts).map { ":\($0)" }.joined(separator: " · ")
+        return L10n.format("Ports: %@", list)
+    }
+
     var body: some View {
-        HStack(spacing: large ? 6 : 5) {
-            ColonStatus(status: status, color: color, dot: large ? 6 : 4, gap: large ? 6 : 3)
-            Text(String(port))
-                .font(large ? Theme.display : Theme.monoMedium)
-                .foregroundStyle(color)
+        if large {
+            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                HStack(spacing: 6) {
+                    ColonStatus(status: status, color: color, dot: 6, gap: 6)
+                    Text(String(port))
+                        .font(Theme.display)
+                        .foregroundStyle(color)
+                }
+                if !extraPorts.isEmpty {
+                    Text("+\(extraPorts.count)")
+                        .font(Theme.monoCaption)
+                        .foregroundStyle(Theme.text2)
+                        .padding(.horizontal, 5)
+                        .padding(.vertical, 2)
+                        .background(RoundedRectangle(cornerRadius: 4, style: .continuous).fill(Theme.fill))
+                        .help(tooltip)
+                }
+            }
+        } else {
+            VStack(alignment: .leading, spacing: 1) {
+                HStack(spacing: 5) {
+                    ColonStatus(status: status, color: color, dot: 4, gap: 3)
+                    Text(String(port))
+                        .font(Theme.monoMedium)
+                        .foregroundStyle(color)
+                }
+                if !extraPorts.isEmpty {
+                    Text("+\(extraPorts.count)")
+                        .font(Theme.monoCaption)
+                        .foregroundStyle(Theme.text3)
+                        .padding(.leading, 9)
+                }
+            }
+            .help(tooltip)
         }
     }
 }

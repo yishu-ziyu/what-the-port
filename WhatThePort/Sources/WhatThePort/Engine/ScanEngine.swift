@@ -60,6 +60,21 @@ final class ScanEngine: @unchecked Sendable {
         var launchdList: [pid_t: String]?
         var livePids = Set<pid_t>()
 
+        struct RootIdentity: Hashable {
+            let pid: pid_t
+            let startedAt: Date
+        }
+        struct ResolvedSocket {
+            let socket: ListeningSocket
+            let listener: ProcSnapshot
+            let service: Set<pid_t>
+            let root: ProcSnapshot
+            let cwd: String?
+        }
+
+        var groupOrder: [RootIdentity] = []
+        var groupsByRoot: [RootIdentity: [ResolvedSocket]] = [:]
+
         for socket in sockets.listening {
             guard socket.port >= config.minPort, socket.port <= config.maxPort,
                   Self.isAllowed(socket.command, in: config.allowlist),
@@ -67,7 +82,34 @@ final class ScanEngine: @unchecked Sendable {
 
             let service = ownership.service(containing: listener.pid)
             let root = rootProcess(for: listener, in: processes, ownership: ownership, service: service)
-            let tree = ownership.descendants(of: root.pid, service: service)
+            let rootArgs = args(for: root)
+            let cwd = inspector.currentDirectory(listener.pid) ?? inspector.currentDirectory(root.pid)
+            // Framework Python uses Python.app even when launched from a terminal.
+            if cwd == "/" || [rootArgs?.executablePath, args(for: listener)?.executablePath]
+                .compactMap({ $0 }).contains(where: Self.isInsideApp) {
+                continue
+            }
+
+            let identity = RootIdentity(pid: root.pid, startedAt: root.startTime)
+            if groupsByRoot[identity] == nil { groupOrder.append(identity) }
+            groupsByRoot[identity, default: []].append(
+                ResolvedSocket(socket: socket, listener: listener, service: service, root: root, cwd: cwd)
+            )
+        }
+
+        for identity in groupOrder {
+            guard let rawEntries = groupsByRoot[identity], !rawEntries.isEmpty else { continue }
+            // Keep one entry per port, sorted ascending so the primary port is deterministic.
+            var seenPorts = Set<Int>()
+            let entries = rawEntries
+                .sorted { $0.socket.port < $1.socket.port }
+                .filter { seenPorts.insert($0.socket.port).inserted }
+            guard let primary = entries.first else { continue }
+
+            let root = primary.root
+            let listener = primary.listener
+            let mergedService = entries.reduce(into: Set<pid_t>()) { $0.formUnion($1.service) }
+            let tree = ownership.descendants(of: root.pid, service: mergedService)
             livePids.formUnion(tree.map { $0.0.pid })
 
             var memory: UInt64 = 0
@@ -101,12 +143,7 @@ final class ScanEngine: @unchecked Sendable {
             }
 
             let rootArgs = args(for: root)
-            let cwd = inspector.currentDirectory(listener.pid) ?? inspector.currentDirectory(root.pid)
-            // Framework Python uses Python.app even when launched from a terminal.
-            if cwd == "/" || [rootArgs?.executablePath, args(for: listener)?.executablePath]
-                .compactMap({ $0 }).contains(where: Self.isInsideApp) {
-                continue
-            }
+            let cwd = primary.cwd
             let environment = inheritedEnvironment(from: listener, root: root, in: processes)
             let command = rootArgs.map { Self.prettyCommand($0.arguments, comm: root.comm) }
             var project = projects.resolve(cwd: cwd, command: command)
@@ -130,9 +167,16 @@ final class ScanEngine: @unchecked Sendable {
                 project.branch = nil
                 project.name = brew
             }
-            let key = "\(socket.port)-\(root.pid)-\(root.startTime.timeIntervalSince1970)"
+            let ports = entries.map { $0.socket.port }
+            var addresses: [String] = []
+            for entry in entries {
+                for address in entry.socket.addresses where !addresses.contains(address) {
+                    addresses.append(address)
+                }
+            }
+            let key = "\(root.pid)-\(root.startTime.timeIntervalSince1970)"
             seenKeys.insert(key)
-            let connections = sockets.inboundConnections[socket.port] ?? 0
+            let connections = ports.reduce(0) { $0 + (sockets.inboundConnections[$1] ?? 0) }
             if cpuPercent >= 2 || connections > 0 || lastActive[key] == nil {
                 lastActive[key] = now
             }
@@ -143,11 +187,12 @@ final class ScanEngine: @unchecked Sendable {
             histories[key] = history
 
             servers.append(Server(
-                port: socket.port,
+                port: primary.socket.port,
+                ports: ports,
                 pid: listener.pid,
                 rootPid: root.pid,
-                processName: socket.command,
-                addresses: socket.addresses,
+                processName: primary.socket.command,
+                addresses: addresses,
                 cwd: cwd,
                 cwdExists: cwd.map { FileManager.default.fileExists(atPath: $0) } ?? true,
                 command: command,
@@ -166,11 +211,12 @@ final class ScanEngine: @unchecked Sendable {
                 lastActive: lastActive[key] ?? now,
                 // Homebrew services are managed like databases: kept out of
                 // Clean up and alerts, and stopped only after confirmation.
-                isProtected: config.protected.contains(socket.command) || brew != nil,
+                isProtected: entries.contains { config.protected.contains($0.socket.command) } || brew != nil,
                 brewService: brew
             ))
         }
 
+        servers.sort { $0.port < $1.port }
         histories = histories.filter { seenKeys.contains($0.key) }
         lastActive = lastActive.filter { seenKeys.contains($0.key) }
         previousCPU = previousCPU.filter { livePids.contains($0.key) }

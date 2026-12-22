@@ -89,6 +89,7 @@
 "Copy URL" = "复制网址";
 "Copy a screenshot with ⌘X" = "按 ⌘X 选区截图并复制";
 "Copy command" = "复制命令";
+"Copy localhost:%@" = "复制 localhost:%@";
 "Copy session ID" = "复制会话 ID";
 "Couldn’t add the login item. Try again or check System Settings." = "无法添加登录项，请重试或检查系统设置。";
 "Couldn’t enable ⌘X. Another app may be using it." = "无法启用 ⌘X；可能已被其他应用占用。";
@@ -177,6 +178,7 @@
 "Over %@ GB" = "超过 %@ GB";
 "Pick servers to stop" = "选择要停止的服务器";
 "Ports" = "端口";
+"Ports: %@" = "端口：%@";
 "Ports & processes" = "端口与进程";
 "Preview" = "预览";
 "Preview build failed · %@" = "预览构建失败 · %@";
