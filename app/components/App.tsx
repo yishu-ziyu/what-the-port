@@ -244,7 +244,7 @@ function useFlash() {
 // zh-Hans app does.
 const ZH_ROW: [RegExp, string][] = [
   [/^Worktree deleted/, '目录已删除'],
-  [/Leaking · /, '泄漏 · '],
+  [/Growing · \+(.+)/, '增长中 · 增加 $1'],
   [/\+([\d.]+ [GM]B) in 10 min/, '10 分钟内 +$1'],
   [/Off: apps that use it stop working/, '关了：依赖它的程序会出错'],
   [/no connections/, '没有连接'],

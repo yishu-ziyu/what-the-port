@@ -174,8 +174,8 @@ export function SectionCopy({ index, stars }: { index: number; stars: number | n
           <h2 className={styles.headline}>{t('比风扇先察觉。', 'Notices before your fans do.')}</h2>
           <p className={styles.body}>
             {t(
-              '服务超过 2 GB，或十分钟内涨了 500 MB，菜单栏会变成琥珀色，并发一条安静的通知。崩溃、卡死和预览构建失败也会标出来。',
-              'When a server passes 2 GB or grows 500 MB in ten minutes, the menu bar turns amber and you get one quiet notification. Crashed, hung and failed preview builds get flagged too.',
+              '服务超过 2 GB，或 10 分钟内增长 500 MB 并持续 30 秒（一闪而过的编译峰值不算），菜单栏会变成琥珀色，并发一条安静的通知。崩溃、卡死和预览构建失败也会标出来。',
+              'When a server passes 2 GB or grows 500 MB in ten minutes and holds it for 30 seconds, the menu bar turns amber and you get one quiet notification — a build spike that exits doesn’t count. Crashed, hung and failed preview builds get flagged too.',
             )}
           </p>
         </div>

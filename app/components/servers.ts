@@ -178,7 +178,7 @@ export const SERVERS: Server[] = [
     ],
     cleanUp: {
       reason: 'leaking',
-      note: 'Leaking · +1.1 GB in 10 min',
+      note: 'Growing · +1.1 GB',
       suggested: false,
     },
   },

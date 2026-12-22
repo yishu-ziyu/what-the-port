@@ -70,19 +70,51 @@ struct OpenApplication {
 final class AppUsageScanner: @unchecked Sendable {
     private typealias Owner = (key: String, name: String, bundle: String?, agent: AgentKind?)
 
+    /// Process and bundle lookups. Production uses libproc/AppKit; tests inject
+    /// synthetic process trees and bundles so grouping rules run offline.
+    struct Inspector {
+        var allProcesses: () -> [pid_t: ProcSnapshot]
+        var usage: (pid_t) -> ProcUsage?
+        var executablePath: (pid_t) -> String?
+        var responsiblePid: (pid_t) -> pid_t?
+        var appBundle: (String) -> String?
+        var bundleInfo: (String) -> [String: Any]?
+
+        init(
+            allProcesses: @escaping () -> [pid_t: ProcSnapshot] = ProcessInspector.allProcesses,
+            usage: @escaping (pid_t) -> ProcUsage? = ProcessInspector.usage,
+            executablePath: @escaping (pid_t) -> String? = ProcessInspector.executablePath,
+            responsiblePid: ((pid_t) -> pid_t?)? = nil,
+            appBundle: ((String) -> String?)? = nil,
+            bundleInfo: @escaping (String) -> [String: Any]? = { Bundle(path: $0)?.infoDictionary }
+        ) {
+            self.allProcesses = allProcesses
+            self.usage = usage
+            self.executablePath = executablePath
+            self.responsiblePid = responsiblePid ?? AppUsageScanner.responsiblePid
+            self.appBundle = appBundle ?? AppUsageScanner.appBundle(containing:)
+            self.bundleInfo = bundleInfo
+        }
+    }
+
+    private let inspector: Inspector
+    /// Reading Info.plist hits disk, so bundle display names are cached across scans.
+    /// Process ownership is resolved fresh each scan because responsibility and
+    /// parent links change when a session exits or its children are reparented.
     private var bundleNames: [String: String] = [:]
-    /// A process keeps its owner for life, so only its memory is read on later
-    /// scans; working out owners reads paths and bundles from disk.
-    private var owners: [pid_t: (start: Date, command: String, owner: Owner, isSystem: Bool, name: String)] = [:]
+
+    init(inspector: Inspector = Inspector()) {
+        self.inspector = inspector
+    }
 
     func scan(excluding excluded: Set<pid_t>, openApps: [OpenApplication]) -> AppMemorySnapshot {
-        let processes = ProcessInspector.allProcesses()
+        let processes = inspector.allProcesses()
         let openByPid = Dictionary(openApps.map { ($0.pid, $0) }, uniquingKeysWith: { first, _ in first })
         let openByID = Dictionary(openApps.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
         var paths: [pid_t: String?] = [:]
         func path(_ pid: pid_t) -> String? {
             if let cached = paths[pid] { return cached }
-            let value = ProcessInspector.executablePath(pid)
+            let value = inspector.executablePath(pid)
             paths[pid] = value
             return value
         }
@@ -90,7 +122,7 @@ final class AppUsageScanner: @unchecked Sendable {
         var totals: [String: (name: String, bundle: String?, agent: AgentKind?, memory: UInt64, processes: Int)] = [:]
         var snapshot = AppMemorySnapshot()
         for process in processes.values where !excluded.contains(process.pid) {
-            guard let usage = ProcessInspector.usage(process.pid), usage.footprint > 0 else { continue }
+            guard let usage = inspector.usage(process.pid), usage.footprint > 0 else { continue }
             let owner: Owner
             let isSystem: Bool
             let processName: String
@@ -98,16 +130,11 @@ final class AppUsageScanner: @unchecked Sendable {
                 owner = (app.id, app.name, app.bundlePath, nil)
                 isSystem = false
                 processName = app.name
-            } else if let cached = owners[process.pid], cached.start == process.startTime, cached.command == process.comm {
-                owner = cached.owner
-                isSystem = cached.isSystem
-                processName = cached.name
             } else {
                 owner = self.owner(of: process, processes: processes, path: path)
                 let executable = path(process.pid)
                 isSystem = Self.isSystem(owner: owner, executable: executable)
                 processName = executable?.split(separator: "/").last.map(String.init) ?? process.comm
-                owners[process.pid] = (process.startTime, process.comm, owner, isSystem, processName)
             }
             totals[owner.key, default: (owner.name, owner.bundle, owner.agent, 0, 0)].memory += usage.footprint
             totals[owner.key]?.processes += 1
@@ -120,7 +147,6 @@ final class AppUsageScanner: @unchecked Sendable {
                 }
             }
         }
-        owners = owners.filter { processes[$0.key] != nil }
         snapshot.system.sortByMemory()
         snapshot.background.sortByMemory()
         snapshot.groups = totals
@@ -146,27 +172,39 @@ final class AppUsageScanner: @unchecked Sendable {
         return systemDirectories.contains { path.hasPrefix($0) }
     }
 
-    /// Who a process's memory belongs to: its own app bundle, a coding agent,
-    /// the nearest app that launched it, or failing that its process name.
+    /// Who a process's memory belongs to: a coding agent, the agent or app
+    /// responsible for it, the nearest agent or app that launched it, or failing
+    /// that its process name.
     private func owner(of process: ProcSnapshot, processes: [pid_t: ProcSnapshot],
                        path: (pid_t) -> String?) -> Owner {
-        // XPC helpers (WebKit content, app services) are children of launchd;
-        // macOS records the app they work for as their "responsible" process.
-        if let own = path(process.pid), let agent = Self.agent(forExecutable: own, comm: process.comm) {
+        if let own = path(process.pid),
+           let agent = Self.agent(forExecutable: own, comm: process.comm, appBundle: inspector.appBundle) {
             return ("agent:" + agent.rawValue, agent.rawValue, nil, agent)
         }
-        if let responsible = Self.responsiblePid(process.pid), responsible != process.pid,
-           let executable = path(responsible), let bundle = Self.appBundle(containing: executable) {
-            return (bundle, displayName(forBundle: bundle), bundle, nil)
+        // XPC helpers (WebKit content, app services) are children of launchd;
+        // macOS records the app they work for as their "responsible" process.
+        if let responsible = inspector.responsiblePid(process.pid), responsible != process.pid,
+           let executable = path(responsible) {
+            // A CLI agent can live inside a helper bundle of its own (Claude Code's
+            // inner claude.app is also named "Claude Code"). Its responsible children
+            // belong to the agent group, not to a second group named after that bundle.
+            let responsibleComm = processes[responsible]?.comm ?? (executable as NSString).lastPathComponent
+            if let agent = Self.agent(forExecutable: executable, comm: responsibleComm,
+                                      appBundle: inspector.appBundle) {
+                return ("agent:" + agent.rawValue, agent.rawValue, nil, agent)
+            }
+            if let bundle = inspector.appBundle(executable) {
+                return (bundle, displayName(forBundle: bundle), bundle, nil)
+            }
         }
         var current: ProcSnapshot? = process
         var hops = 0
         while let candidate = current, hops < 12 {
             if let executable = path(candidate.pid) {
-                if let agent = Self.agent(forExecutable: executable, comm: candidate.comm) {
+                if let agent = Self.agent(forExecutable: executable, comm: candidate.comm, appBundle: inspector.appBundle) {
                     return ("agent:" + agent.rawValue, agent.rawValue, nil, agent)
                 }
-                if let bundle = Self.appBundle(containing: executable) {
+                if let bundle = inspector.appBundle(executable) {
                     return (bundle, displayName(forBundle: bundle), bundle, nil)
                 }
             }
@@ -203,10 +241,11 @@ final class AppUsageScanner: @unchecked Sendable {
         return nil
     }
 
-    private static func agent(forExecutable path: String, comm: String) -> AgentKind? {
+    private static func agent(forExecutable path: String, comm: String,
+                              appBundle: (String) -> String?) -> AgentKind? {
         let lowered = path.lowercased()
         // Desktop apps like Claude.app are apps, not the CLI agents.
-        if appBundle(containing: path) != nil, !lowered.contains("claude-code") { return nil }
+        if appBundle(path) != nil, !lowered.contains("claude-code") { return nil }
         if comm == "claude" || lowered.contains("@anthropic-ai/claude-code") || lowered.hasSuffix("/claude") { return .claudeCode }
         if comm == "codex" || lowered.contains("/codex/") || lowered.hasSuffix("/codex") { return .codex }
         return nil
@@ -214,7 +253,7 @@ final class AppUsageScanner: @unchecked Sendable {
 
     private func displayName(forBundle path: String) -> String {
         if let cached = bundleNames[path] { return cached }
-        let info = Bundle(path: path)?.infoDictionary
+        let info = inspector.bundleInfo(path)
         let name = info?["CFBundleDisplayName"] as? String
             ?? info?["CFBundleName"] as? String
             ?? ((path as NSString).lastPathComponent as NSString).deletingPathExtension
